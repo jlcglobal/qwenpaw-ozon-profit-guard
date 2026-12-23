@@ -3,266 +3,384 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ozon Profit Guard v2.2.1 · 俄语跨境 22% 增值税与压箱看板</title>
+<title>Ozon Profit Guard</title>
 <style>
   :root {
-    --paper: #F8F7F4;
-    --surface: #FFFFFF;
-    --ink: #141413;
-    --muted: #62615B;
-    --line: #DCDAD3;
-    --line-strong: #141413;
-    --loss: #B42318;
-    --loss-bg: #FDF2F1;
-    --gain: #1F5F3A;
-    --gain-bg: #EEF6F1;
-    --warn: #8A5A00;
-    --warn-bg: #FCF6E8;
+    --paper: #f6f5f0;
+    --paper-2: #fbfaf6;
+    --surface: #ffffff;
+    --ink: #111111;
+    --ink-soft: #4b4b46;
+    --muted: #7d7c74;
+    --line: #dcd9cf;
+    --line-soft: #e9e7df;
+    --loss: #c4281c;
+    --loss-bg: #fcf0ee;
+    --safe: #166534;
+    --safe-bg: #eef8f1;
+    --warn: #9a5806;
+    --warn-bg: #fdf7ea;
+    --signal: #f2c230;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --num: "DIN Alternate", "Bahnschrift", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", "Songti SC", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; background: var(--paper); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.5;
+    font-family: var(--sans); font-size: 13px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
-  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
-  header {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-    border-bottom: 1.5px solid var(--line-strong); padding-bottom: 12px; flex-wrap: wrap;
+  ::selection { background: var(--ink); color: var(--paper); }
+  .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); }
+
+  /* Masthead — exact flagship style */
+  .masthead {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 18px 36px 16px; background: var(--surface); border-bottom: 2px solid var(--ink);
   }
-  .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--gain); margin-right: 4px; }
-  .dot.loss { background: var(--loss); }
-  .hook {
-    margin: 14px 0 18px; padding: 12px 16px; background: var(--surface);
-    border: 1px solid var(--line); border-left: 3px solid var(--ink);
-    font-size: 14px; color: var(--ink);
+  .masthead-left { display: flex; align-items: center; gap: 16px; }
+  .masthead h1 {
+    margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 700;
+    letter-spacing: -0.025em; line-height: 1;
   }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
-  button {
-    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    padding: 7px 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
-    transition: background .15s ease, color .15s ease;
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--loss); background: var(--loss-bg); border: 1px solid var(--loss);
+    padding: 3px 9px 3px 8px;
   }
-  button:hover { background: #EFEDE7; }
-  button.active { background: var(--ink); color: var(--paper); }
-  button.lang { margin-left: auto; border-color: var(--line); }
-  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; }
-  .sec-title {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; margin: 0 0 12px;
-    display: flex; justify-content: space-between; align-items: center;
+  .pill .dot {
+    position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--loss);
   }
-  .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
-  label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); gap: 3px; min-width: 0; }
+  .pill.is-busy .dot::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid var(--loss); animation: ring 0.9s var(--ease) infinite;
+  }
+  .masthead-right { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lang-btn {
+    background: transparent; color: var(--ink); border: 1px solid var(--ink);
+    padding: 4px 10px; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.04em; cursor: pointer;
+    transition: background 140ms var(--ease), color 140ms var(--ease);
+  }
+  .lang-btn:hover { background: var(--ink); color: var(--paper); }
+
+  /* Container */
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 36px 56px; }
+
+  /* Preset hairline tabs */
+  .tabs {
+    display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+  }
+  .tab {
+    position: relative; background: none; border: 0; padding: 0 0 12px; cursor: pointer;
+    font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted);
+    transition: color 160ms var(--ease);
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); font-weight: 600; }
+  .tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--ink); transform: scaleX(0); transform-origin: left;
+    transition: transform 240ms var(--ease);
+  }
+  .tab.active::after { transform: scaleX(1); }
+  .tab-tag { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: auto; padding-bottom: 12px; }
+
+  /* Hero: 2 calm columns, generous whitespace */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .masthead { padding: 14px 18px; }
+    .wrap { padding: 20px 18px 40px; }
+    .hero { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  /* Left: One hero slider + quiet collapsed drawer */
+  .ctrl-card { animation: rise 360ms var(--ease) both; }
+  .ctrl-kicker {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .height-row {
+    display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px;
+  }
+  .height-num { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .height-unit { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .slider-track { position: relative; padding: 12px 0; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
+    background: var(--line); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ink); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--ink);
+    cursor: grab; transition: transform 140ms var(--ease);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .tick-mark {
+    position: absolute; top: 10px; width: 1px; height: 14px; background: var(--safe);
+    pointer-events: none; transition: left 240ms var(--ease), opacity 200ms var(--ease);
+  }
+  .tick-lbl {
+    position: absolute; top: 26px; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 10px; color: var(--safe); white-space: nowrap;
+    pointer-events: none; transition: left 240ms var(--ease), opacity 200ms var(--ease);
+  }
+  .trim-cta {
+    margin-top: 28px; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
+    padding: 9px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: transform 160ms var(--ease), background 160ms var(--ease), opacity 200ms var(--ease);
+  }
+  .trim-cta:hover { background: #262623; transform: translateY(-1px); }
+  .trim-cta:active { transform: translateY(0); }
+  .trim-ok {
+    margin-top: 28px; display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; color: var(--safe);
+  }
+
+  /* Collapsed parameter drawer */
+  .drawer {
+    margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px;
+  }
+  .drawer summary {
+    cursor: pointer; list-style: none; font-family: var(--mono); font-size: 11px;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+    user-select: none; transition: color 140ms var(--ease);
+  }
+  .drawer summary:hover { color: var(--ink); }
+  .drawer summary::-webkit-details-marker { display: none; }
+  .fields {
+    margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px;
+    animation: rise 240ms var(--ease) both;
+  }
+  label { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 0; }
   input[type="number"] {
-    font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); width: 100%; min-width: 0;
-    background: var(--paper); color: var(--ink); font-variant-numeric: tabular-nums;
+    width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font-family: var(--num); font-size: 14px;
+    transition: border-color 140ms var(--ease);
   }
-  input[type="number"]:focus { outline: 1px solid var(--ink); border-color: var(--ink); }
-  .slider-box {
-    margin-top: 14px; padding: 12px; border: 1px solid var(--line-strong); background: var(--paper);
+  input[type="number"]:focus { outline: none; border-color: var(--ink); }
+
+  /* Right: Hero verdict card — ONE big number */
+  .verdict-card {
+    background: var(--surface); border: 1px solid var(--line); padding: 28px 30px 24px;
+    animation: rise 400ms var(--ease) 60ms both;
+    transition: background 280ms var(--ease), border-color 280ms var(--ease);
   }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .slider-head strong { font-size: 20px; }
-  input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
-  .trim-note { font-size: 12px; margin-top: 6px; color: var(--muted); }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); background: var(--surface); }
-  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-  .kpi { padding: 14px 16px; border-right: 1px solid var(--line); }
-  .kpi:last-child { border-right: 0; }
-  .kpi .k-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
-  .kpi .k-val { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
-  .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .kpi.is-loss { background: var(--loss-bg); }
-  .kpi.is-loss .k-val { color: var(--loss); }
-  .kpi.is-gain { background: var(--gain-bg); }
-  .kpi.is-gain .k-val { color: var(--gain); }
-  .bar-wrap { margin-top: 16px; }
-  .bar { display: flex; height: 22px; width: 100%; border: 1px solid var(--line-strong); overflow: hidden; background: var(--paper); }
-  .seg { height: 100%; transition: width .22s ease; }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 11px; color: var(--muted); }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-  @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .verdict-card.is-loss { background: var(--loss-bg); border-color: #e4bdb9; }
+  .verdict-card.is-safe { background: var(--safe-bg); border-color: #b7d7c2; }
+  .verdict-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
+  }
+  .verdict-num {
+    font-size: 64px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 12px 0 6px;
+    color: var(--ink); transition: color 240ms var(--ease);
+  }
+  .verdict-card.is-loss .verdict-num { color: var(--loss); }
+  .verdict-card.is-safe .verdict-num { color: var(--safe); }
+  .verdict-num.is-pop { animation: num-pop 280ms var(--ease); }
+  .verdict-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+
+  /* Slim 1-line cost bar */
+  .bar {
+    margin-top: 22px; display: flex; height: 6px; width: 100%; background: var(--line-soft);
+    overflow: hidden; transform-origin: left center;
+  }
+  .bar.is-grow { animation: bar-grow 520ms var(--ease-io) both; }
+  .seg { height: 100%; transition: width 280ms var(--ease); }
+  .bar-meta {
+    display: flex; justify-content: space-between; margin-top: 8px;
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+  }
+
+  /* 3 quiet micro KPIs */
+  .micro-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; gap: 12px;
+  }
+  .micro-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .micro-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--ink); }
+
+  /* Lower single-tab section */
+  .lower { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .sub-panel { animation: fade 260ms var(--ease) both; }
+  .clean-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  @media (max-width: 720px) { .clean-grid { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line-soft); text-align: left; }
+  th { font-family: var(--mono); font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
   td.r, th.r { text-align: right; }
-  tr.row-click { cursor: pointer; }
-  tr.row-click:hover { background: #F1EFE9; }
-  .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border: 1px solid currentColor; }
-  .b-loss { color: var(--loss); background: var(--loss-bg); }
-  .b-gain { color: var(--gain); background: var(--gain-bg); }
-  .b-warn { color: var(--warn); background: var(--warn-bg); }
-  .err { margin-top: 8px; padding: 8px 10px; background: var(--loss-bg); color: var(--loss); border: 1px solid var(--loss); font-size: 12px; display: none; }
-  .matrix td { text-align: center; font-weight: 600; border: 1px solid var(--line); }
-  .case-section { margin-top: 20px; }
-  .case-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
-  @media (max-width: 720px) { .case-summary { grid-template-columns: repeat(2, 1fr); } }
-  .mini-stat { border: 1px solid var(--line); padding: 10px 12px; background: var(--paper); }
-  .mini-stat b { display: block; font-size: 18px; }
-  .mini-stat span { font-size: 11px; color: var(--muted); }
-  .scroll-tbl { max-height: 360px; overflow: auto; border: 1px solid var(--line); }
-  footer { margin-top: 22px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  tr.row-click { cursor: pointer; transition: background 140ms var(--ease); }
+  tr.row-click:hover { background: var(--paper-2); }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 1px 6px;
+  }
+  .tag-loss { color: var(--loss); background: var(--loss-bg); }
+  .tag-safe { color: var(--safe); background: var(--safe-bg); }
+  .tag-warn { color: var(--warn); background: var(--warn-bg); }
+  .case-strip { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+  .case-strip strong { color: var(--ink); font-family: var(--num); font-size: 15px; margin-right: 4px; }
+  .scroll-tbl { max-height: 320px; overflow: auto; background: var(--surface); border: 1px solid var(--line); }
+  .err { margin-top: 12px; padding: 8px 10px; background: var(--loss-bg); color: var(--loss); border-left: 2px solid var(--loss); font-size: 12px; display: none; }
+  footer { margin-top: 40px; font-family: var(--mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes num-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  @keyframes ring { 0% { opacity: 0.85; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important; animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+    }
+    .pill.is-busy .dot::after { display: none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <span class="brand">Ozon Profit Guard v2.2.1</span>
-      <span class="meta" style="display:inline;margin-left:10px;" data-zh="俄语跨境 22% 增值税与压箱看板" data-en="22% VAT & Volumetric Repack Arbiter">俄语跨境 22% 增值税与压箱看板</span>
-    </div>
-    <div class="meta">
-      <span><span class="dot"></span><span data-zh="零外网 · 零密钥 · Python 本地实时算账" data-en="Zero Network · Zero Keys · Local Python Engine">零外网 · 零密钥 · Python 本地实时算账</span></span>
-    </div>
-  </header>
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>Ozon Profit Guard</h1>
+    <span class="pill" id="vat-pill"><span class="dot"></span>22% VAT</span>
+  </div>
+  <div class="masthead-right">
+    <span id="lbl-mode">LOCAL PYTHON</span>
+    <button type="button" class="lang-btn" id="btn-lang">EN / 中文</button>
+  </div>
+</header>
 
-  <div class="hook" id="hook">
-    <strong>一句话听懂：</strong>这跟「寄大轻箱被按体积多收运费，加上平台新税按到手价倒扣 22/122」是一个道理。普通 AI 口算十次错九次，这里<strong>所有钱全由本地代码实时算出来</strong>；往左拖一下左边箱子高度滑块，立刻看到亏钱货怎么零涨价翻回赚钱。
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" data-preset="tc02" data-zh="抛重露营灯" data-en="Volumetric Lantern">抛重露营灯</button>
+    <button type="button" class="tab" data-preset="tc01" data-zh="轻量标品" data-en="Light Parcel">轻量标品</button>
+    <button type="button" class="tab" data-preset="tc03" data-zh="200 欧元门槛" data-en="Over €200">200 欧元门槛</button>
+    <span class="tab-tag" id="lbl-sku">TC-02</span>
   </div>
 
-  <div class="presets">
-    <button class="active" data-preset="tc02" data-zh="TC-02 抛重露营灯（拖滑块红→绿）" data-en="TC-02 Volumetric Lantern (Red→Green)">TC-02 抛重露营灯（拖滑块红→绿）</button>
-    <button data-preset="tc01" data-zh="TC-01 轻量标品" data-en="TC-01 Light Parcel">TC-01 轻量标品</button>
-    <button data-preset="tc03" data-zh="TC-03 200 欧元门槛" data-en="TC-03 Over EUR 200">TC-03 200 欧元门槛</button>
-    <button id="btn-jump-case" data-zh="25 款脱敏真实店铺案例 ↓" data-en="25 Real De-identified SKUs ↓">25 款脱敏真实店铺案例 ↓</button>
-    <button class="lang" id="btn-lang">EN / 中文</button>
-  </div>
-
-  <div class="grid">
-    <section class="panel">
-      <h2 class="sec-title">
-        <span data-zh="商品与外箱参数" data-en="Unit & Carton Inputs">商品与外箱参数</span>
-        <span class="mono" id="lbl-sku">TC-02</span>
-      </h2>
-      <div class="fields">
-        <label><span data-zh="进价 (¥)" data-en="Purchase (¥)">进价 (¥)</span><input type="number" id="in-purchase" step="0.5" min="0" value="65"></label>
-        <label><span data-zh="国内运费 (¥)" data-en="Domestic (¥)">国内运费 (¥)</span><input type="number" id="in-domestic" step="0.5" min="0" value="5"></label>
-        <label><span data-zh="在售价 (¥)" data-en="Retail (¥)">在售价 (¥)</span><input type="number" id="in-sale" step="1" min="1" value="240"></label>
-        <label><span data-zh="佣金 (%)" data-en="Commission (%)">佣金 (%)</span><input type="number" id="in-comm" step="0.5" min="0" max="80" value="14"></label>
-        <label><span data-zh="实重 (g)" data-en="Weight (g)">实重 (g)</span><input type="number" id="in-weight" step="10" min="1" value="2200"></label>
-        <label><span data-zh="税率 (%)" data-en="2027 VAT (%)">税率 (%)</span><input type="number" id="in-vat" step="1" min="0" max="100" value="22"></label>
-        <label><span data-zh="箱长 (cm)" data-en="Length (cm)">箱长 (cm)</span><input type="number" id="in-len" step="0.5" min="1" value="45"></label>
-        <label><span data-zh="箱宽 (cm)" data-en="Width (cm)">箱宽 (cm)</span><input type="number" id="in-wid" step="0.5" min="1" value="35"></label>
+  <section class="hero">
+    <div class="ctrl-card">
+      <div class="ctrl-kicker" data-zh="拖动箱高 · 零涨价看亏转盈" data-en="DRAG BOX HEIGHT · FLIP LOSS TO PROFIT">拖动箱高 · 零涨价看亏转盈</div>
+      <div class="height-row">
+        <div><span class="height-num num" id="lbl-height">25.0</span><span class="height-unit">cm</span></div>
+        <span class="mono" style="font-size:11px;color:var(--muted);" id="lbl-vol-chip"></span>
       </div>
-      <div class="slider-box">
-        <div class="slider-head">
-          <span style="font-size:12px;font-weight:600;" data-zh="外箱高度（实时压箱）" data-en="Box Height (Live Trim)">外箱高度（实时压箱）</span>
-          <strong class="num" id="lbl-height">25.0 cm</strong>
-        </div>
-        <input type="range" id="in-height" min="6" max="45" step="0.1" value="25">
-        <div class="trim-note" id="lbl-trim"></div>
-        <button id="btn-apply-trim" style="margin-top:8px;width:100%;display:none;"></button>
+      <div class="slider-track">
+        <input id="in-height" type="range" min="8" max="40" step="0.1" value="25" aria-label="Box height in cm">
+        <div class="tick-mark" id="tick-mark" style="opacity:0;"></div>
+        <div class="tick-lbl" id="tick-lbl" style="opacity:0;"></div>
       </div>
+      <div id="trim-slot"></div>
       <div class="err" id="err-box"></div>
-    </section>
 
-    <section>
-      <div class="kpis">
-        <div class="kpi">
-          <div class="k-lbl" data-zh="2026 旧税净利" data-en="2026 Net">2026 旧税净利</div>
-          <div class="k-val num" id="kpi-2026">¥33.18</div>
-          <div class="k-sub num" id="kpi-2026-sub">保本 ¥199.50</div>
+      <details class="drawer">
+        <summary><span data-zh="调整参数" data-en="Edit parameters">调整参数</span><span>▾</span></summary>
+        <div class="fields">
+          <label><span data-zh="进价 ¥" data-en="Cost ¥">进价 ¥</span><input type="number" id="in-purchase" step="0.5" min="0" value="65"></label>
+          <label><span data-zh="国内 ¥" data-en="Domestic ¥">国内 ¥</span><input type="number" id="in-domestic" step="0.5" min="0" value="5"></label>
+          <label><span data-zh="售价 ¥" data-en="Retail ¥">售价 ¥</span><input type="number" id="in-sale" step="1" min="1" value="240"></label>
+          <label><span data-zh="佣金 %" data-en="Comm %">佣金 %</span><input type="number" id="in-comm" step="0.5" min="0" max="80" value="14"></label>
+          <label><span data-zh="实重 g" data-en="Weight g">实重 g</span><input type="number" id="in-weight" step="10" min="1" value="2200"></label>
+          <label><span data-zh="税率 %" data-en="VAT %">税率 %</span><input type="number" id="in-vat" step="1" min="0" max="100" value="22"></label>
+          <label><span data-zh="箱长 cm" data-en="Length cm">箱长 cm</span><input type="number" id="in-len" step="0.5" min="1" value="45"></label>
+          <label><span data-zh="箱宽 cm" data-en="Width cm">箱宽 cm</span><input type="number" id="in-wid" step="0.5" min="1" value="35"></label>
         </div>
-        <div class="kpi is-loss" id="kpi-2027-card">
-          <div class="k-lbl" data-zh="2027 新税净利" data-en="2027 Net">2027 新税净利</div>
-          <div class="k-val num" id="kpi-2027">¥-10.10</div>
-          <div class="k-sub num" id="kpi-2027-sub">含税扣 ¥43.28</div>
+      </details>
+    </div>
+
+    <div class="verdict-card is-loss" id="verdict-card">
+      <div class="verdict-top">
+        <span data-zh="2027 新税单件净利" data-en="2027 NET / UNIT">2027 新税单件净利</span>
+        <span id="lbl-tier">OGL BIG</span>
+      </div>
+      <div class="verdict-num num" id="kpi-2027">¥-10.10</div>
+      <div class="verdict-sub" id="kpi-sub">2026 ¥33.18 → 22/122 扣 ¥43.28</div>
+
+      <div class="bar is-grow" id="cost-bar"></div>
+      <div class="bar-meta" id="bar-meta"></div>
+
+      <div class="micro-row">
+        <div>
+          <div class="micro-lbl" data-zh="保本价" data-en="Breakeven">保本价</div>
+          <div class="micro-val num" id="kpi-be">¥255.81</div>
         </div>
-        <div class="kpi">
-          <div class="k-lbl" data-zh="新税保本价" data-en="Breakeven">新税保本价</div>
-          <div class="k-val num" id="kpi-be">¥255.81</div>
-          <div class="k-sub num" id="kpi-be-sub">₽3,152</div>
+        <div>
+          <div class="micro-lbl" data-zh="保利需涨" data-en="Safe Hike">保利需涨</div>
+          <div class="micro-val num" id="kpi-hike">3 轮</div>
         </div>
-        <div class="kpi">
-          <div class="k-lbl" data-zh="保利目标价" data-en="Target Price">保利目标价</div>
-          <div class="k-val num" id="kpi-tgt">¥307.74</div>
-          <div class="k-sub num" id="kpi-tgt-sub">3 轮 · ≥9 天</div>
+        <div>
+          <div class="micro-lbl" data-zh="压箱净省*" data-en="Repack Net*">压箱净省*</div>
+          <div class="micro-val num" id="kpi-repack">¥16.23</div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="panel bar-wrap">
-        <div class="sec-title">
-          <span data-zh="每卖 1 件的钱去哪了" data-en="Unit Cost Breakdown">每卖 1 件的钱去哪了</span>
-          <span class="mono" id="lbl-ogl">OGL Big · 3281.3g</span>
-        </div>
-        <div class="bar" id="cost-bar"></div>
-        <div class="legend" id="cost-legend"></div>
+  <section class="lower">
+    <div class="tabs" role="tablist" style="margin-bottom:20px;">
+      <button type="button" class="tab active" data-view="compare" data-zh="对比与报价" data-en="Compare">对比与报价</button>
+      <button type="button" class="tab" data-view="case25" data-zh="25 款真实货" data-en="25 Real SKUs">25 款真实货</button>
+      <button type="button" class="tab" data-view="csv" data-zh="批量 CSV" data-en="Batch CSV">批量 CSV</button>
+    </div>
+
+    <div id="view-compare" class="sub-panel">
+      <div class="clean-grid">
+        <table>
+          <thead><tr><th data-zh="对比项" data-en="Check">对比项</th><th data-zh="普通 AI" data-en="Chatbot">普通 AI</th><th class="r" data-zh="代码仲裁" data-en="Arbiter">代码仲裁</th></tr></thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+        <table>
+          <thead><tr><th data-zh="纸箱 MOQ*" data-en="MOQ*">纸箱 MOQ*</th><th class="r" data-zh="单件成本" data-en="Unit Cost">单件成本</th><th class="r" data-zh="单件净省" data-en="Net / Unit">单件净省</th></tr></thead>
+          <tbody id="moq-body"></tbody>
+        </table>
       </div>
+    </div>
 
-      <div class="two-col">
-        <div class="panel">
-          <h3 class="sec-title"><span data-zh="普通 AI 口算 vs 本地代码仲裁" data-en="Chatbot vs Code Arbiter">普通 AI 口算 vs 本地代码仲裁</span></h3>
-          <table>
-            <thead><tr><th data-zh="维度" data-en="Check">维度</th><th data-zh="普通聊天 AI" data-en="Chatbot">普通聊天 AI</th><th data-zh="代码仲裁" data-en="Arbiter">代码仲裁</th></tr></thead>
-            <tbody id="cmp-body"></tbody>
-          </table>
-        </div>
-        <div class="panel">
-          <h3 class="sec-title">
-            <span data-zh="纸箱厂 MOQ 报价（演示价目表）" data-en="Carton MOQ Quote (Demo List)">纸箱厂 MOQ 报价（演示价目表）</span>
-          </h3>
-          <table>
-            <thead><tr><th>MOQ</th><th class="r" data-zh="摊销单件成本" data-en="Unit Cost">摊销单件成本</th><th class="r" data-zh="单件净省" data-en="Net/Unit">单件净省</th><th class="r" data-zh="整批净省" data-en="Batch">整批净省</th></tr></thead>
-            <tbody id="moq-body"></tbody>
-          </table>
-        </div>
+    <div id="view-case25" class="sub-panel" hidden>
+      <div class="case-strip" id="case-strip"></div>
+      <div class="scroll-tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th data-zh="品类" data-en="Item">品类</th>
+              <th class="r">2026</th>
+              <th class="r">2027</th>
+              <th class="r" data-zh="需涨" data-en="Hike">需涨</th>
+              <th data-zh="状态" data-en="Flag">状态</th>
+            </tr>
+          </thead>
+          <tbody id="case-body"></tbody>
+        </table>
       </div>
+    </div>
 
-      <div class="two-col">
-        <div class="panel">
-          <h3 class="sec-title"><span data-zh="护绿标分步涨价（每轮 ≤9.5%）" data-en="Safe Ramp (≤9.5% / round)">护绿标分步涨价（每轮 ≤9.5%）</span></h3>
-          <table>
-            <thead><tr><th data-zh="轮次" data-en="Round">轮次</th><th class="r" data-zh="区间 (¥)" data-en="Range (¥)">区间 (¥)</th><th class="r" data-zh="涨幅" data-en="Step">涨幅</th></tr></thead>
-            <tbody id="ramp-body"></tbody>
-          </table>
-        </div>
-        <div class="panel">
-          <h3 class="sec-title"><span data-zh="3×3 进价 × 税率穿仓矩阵" data-en="3×3 Cost × VAT Matrix">3×3 进价 × 税率穿仓矩阵</span></h3>
-          <table class="matrix">
-            <thead><tr><th></th><th>0%</th><th>15%</th><th>22%</th></tr></thead>
-            <tbody id="matrix-body"></tbody>
-          </table>
-        </div>
+    <div id="view-csv" class="sub-panel" hidden>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+        <input id="csv-input" type="file" accept=".csv,text/csv">
+        <span class="mono" style="font-size:11px;color:var(--muted);" data-zh="本地解析 · 最多 500 行 · 零上传外网" data-en="Local only · max 500 rows">本地解析 · 最多 500 行 · 零上传外网</span>
       </div>
-    </section>
-  </div>
-
-  <section class="panel case-section" id="real-case-sec">
-    <h2 class="sec-title">
-      <span data-zh="25 款脱敏真实店铺商品体检（点击任意一行载入上方计算器）" data-en="25 De-identified Real Store SKUs (Click any row to inspect)">25 款脱敏真实店铺商品体检（点击任意一行载入上方计算器）</span>
-      <span class="mono">real_store_case.json</span>
-    </h2>
-    <div class="case-summary" id="case-summary"></div>
-    <div class="scroll-tbl">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th data-zh="品类" data-en="Item">品类</th>
-            <th class="r" data-zh="售价 (¥)" data-en="Price">售价 (¥)</th>
-            <th class="r" data-zh="实重 (g)" data-en="Wt (g)">实重 (g)</th>
-            <th class="r" data-zh="2026 净利" data-en="2026 Net">2026 净利</th>
-            <th class="r" data-zh="2027 新税净利" data-en="2027 Net">2027 新税净利</th>
-            <th class="r" data-zh="保利需涨" data-en="Hike">保利需涨</th>
-            <th data-zh="状态" data-en="Flag">状态</th>
-          </tr>
-        </thead>
-        <tbody id="case-body"></tbody>
-      </table>
+      <div id="csv-out"></div>
     </div>
   </section>
 
   <footer>
-    <span data-zh="口径说明：25 款样本来自作者自有 OZON 店铺（2026-10-26 至 2026-12-02 账本进价/运费 + 接口只读尺寸，已剔除 5 款 10×10×10 占位尺寸与 1 款重复项，抹除店名与货号；国内贴标按 ¥0、不含广告费）。纸箱厂 MOQ 报价为演示价目表，不产生真实下单或付款。作者：博乐叔叔 (JLC GLOBAL)。" data-en="Method: 25 unique de-identified SKUs from author's own OZON stores (ledger purchase/freight + read-only dimensions; 5 placeholders and 1 duplicate removed; store names/IDs stripped; domestic fee ¥0, no ads). Carton MOQ rates are a demo price list (no real orders). Author: Uncle Bole (JLC GLOBAL).">口径说明：25 款样本来自作者自有 OZON 店铺（2026-10-26 至 2026-12-02 账本进价/运费 + 接口只读尺寸，已剔除 5 款 10×10×10 占位尺寸与 1 款重复项，抹除店名与货号；国内贴标按 ¥0、不含广告费）。纸箱厂 MOQ 报价为演示价目表，不产生真实下单或付款。作者：博乐叔叔 (JLC GLOBAL)。</span>
+    <span data-zh="* 纸箱报价为演示价目表，不产生真实下单 · 25 款为脱敏自有店铺数据（国内 ¥0，不含广告）" data-en="* Demo carton price list · 25 de-identified live SKUs (domestic ¥0, no ads)">* 纸箱报价为演示价目表，不产生真实下单 · 25 款为脱敏自有店铺数据（国内 ¥0，不含广告）</span>
+    <span>博乐叔叔 · v2.3.0</span>
   </footer>
-</div>
+</main>
 
 <script>
 (() => {
@@ -272,14 +390,15 @@
     tc03: { sku: "TC-03", purchase_cny: 980, domestic_cny: 12, sale_price_cny: 1780, commission_pct: 12, weight_g: 3200, length_cm: 42, width_cm: 32, height_cm: 18, vat_2027_pct: 22 },
   };
   let lang = "zh";
-  let currentTrimTarget = null;
+  let lastSign = null;
+  let realData = null;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (v) => `¥${Number(v || 0).toFixed(2)}`;
   const basePath = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
   const api = (p) => `${basePath}${p}`;
 
-  function getPayload() {
+  function payload() {
     return {
       purchase_cny: Number($("in-purchase").value),
       domestic_cny: Number($("in-domestic").value),
@@ -293,7 +412,7 @@
     };
   }
 
-  function applyPreset(p) {
+  function loadPreset(p, triggerAnim = false) {
     $("lbl-sku").textContent = p.sku || "SKU";
     $("in-purchase").value = p.purchase_cny;
     $("in-domestic").value = p.domestic_cny ?? 0;
@@ -304,213 +423,185 @@
     $("in-len").value = p.length_cm;
     $("in-wid").value = p.width_cm;
     const h = Number(p.height_cm);
-    $("in-height").max = Math.max(45, Math.ceil(h + 5));
+    $("in-height").max = Math.max(40, Math.ceil(h + 8));
     $("in-height").value = h;
-    $("lbl-height").textContent = `${h.toFixed(1)} cm`;
+    if (triggerAnim) {
+      $("cost-bar").classList.remove("is-grow");
+      void $("cost-bar").offsetWidth;
+      $("cost-bar").classList.add("is-grow");
+    }
     recalc();
   }
 
   let timer = null;
-  function scheduleRecalc() { clearTimeout(timer); timer = setTimeout(recalc, 60); }
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(recalc, 50); };
 
   async function recalc() {
-    const payload = getPayload();
-    $("lbl-height").textContent = `${payload.height_cm.toFixed(1)} cm`;
-    const errBox = $("err-box");
-    errBox.style.display = "none";
+    const p = payload();
+    $("lbl-height").textContent = Number(p.height_cm).toFixed(1);
+    $("err-box").style.display = "none";
+    $("vat-pill").classList.add("is-busy");
     try {
-      const resp = await fetch(api("/api/calc"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || "Calc failed");
-      renderBundle(data, payload);
+      const r = await fetch(api("/api/calc"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Invalid input");
+      render(d, p);
     } catch (e) {
-      errBox.textContent = (lang === "zh" ? "输入校验失败：" : "Invalid input: ") + e.message;
-      errBox.style.display = "block";
+      $("err-box").textContent = e.message;
+      $("err-box").style.display = "block";
+    } finally {
+      $("vat-pill").classList.remove("is-busy");
     }
   }
 
-  function renderBundle(d, payload) {
-    const p = d.profit, opt = d.optimizer, hike = d.hike, quote = d.quote;
-    const p26 = p.profit_2026_cny;
-    const p27 = p.vat_2027.profit_if_no_hike_cny;
-    const vatCost = p.vat_2027.vat_cost_at_current_price_cny;
-    const be = p.vat_2027.breakeven_2027_cny;
-    const tgt = p.vat_2027.suggest_price_keep_profit_cny;
+  function render(d, p) {
+    const pr = d.profit, opt = d.optimizer, hike = d.hike, quote = d.quote;
+    const p26 = pr.profit_2026_cny, p27 = pr.vat_2027.profit_if_no_hike_cny;
+    const vat = pr.vat_2027.vat_cost_at_current_price_cny;
     const trim = opt.box_micro_trim;
+    const best = quote.quotes?.find(q => q.recommended) || quote.quotes?.[1];
 
-    $("kpi-2026").textContent = money(p26);
-    $("kpi-2026-sub").textContent = (lang === "zh" ? "保本 " : "BE ") + money(p.breakeven_2026_cny);
-    $("kpi-2027").textContent = money(p27);
-    $("kpi-2027-sub").textContent = (lang === "zh" ? "含税扣 " : "VAT ") + money(vatCost);
-    $("kpi-2027-card").className = "kpi " + (p27 < 0 ? "is-loss" : "is-gain");
-    $("kpi-be").textContent = money(be);
-    $("kpi-be-sub").textContent = `₽${Number(p.vat_2027.breakeven_2027_rub || 0).toLocaleString()}`;
-    $("kpi-tgt").textContent = money(tgt);
-    $("kpi-tgt-sub").textContent = lang === "zh" ? `${hike.rounds_needed || 0} 轮 · ≥${opt.min_lead_days_before_deadline || 0} 天` : `${hike.rounds_needed || 0}r · ≥${opt.min_lead_days_before_deadline || 0}d`;
+    const card = $("verdict-card");
+    const numEl = $("kpi-2027");
+    card.className = "verdict-card " + (p27 < 0 ? "is-loss" : "is-safe");
+    numEl.textContent = money(p27);
+    const sign = p27 < 0 ? -1 : 1;
+    if (lastSign !== null && lastSign !== sign) {
+      numEl.classList.remove("is-pop");
+      void numEl.offsetWidth;
+      numEl.classList.add("is-pop");
+    }
+    lastSign = sign;
 
-    const ogl = p.ogl;
-    const volFlag = ogl.volumetric_triggered ? (lang === "zh" ? `抛重 ${ogl.vol_g}g` : `DIM ${ogl.vol_g}g`) : (lang === "zh" ? "按实重" : "Actual wt");
-    const eurFlag = p.eur_200_threshold_status === "over_200_eur_duty_applies" ? " · >€200" : ` · €${p.eur_value}`;
-    $("lbl-ogl").textContent = `${ogl.tier || "OVER"} · ${volFlag}${eurFlag}`;
+    $("lbl-tier").textContent = (pr.ogl.tier || "OVER").split("（")[0].toUpperCase();
+    $("kpi-sub").textContent = lang === "zh" ? `2026 ${money(p26)} → 新税扣 ${money(vat)}` : `2026 ${money(p26)} → VAT ${money(vat)}`;
+    $("kpi-be").textContent = money(pr.vat_2027.breakeven_2027_cny);
+    $("kpi-hike").textContent = hike.rounds_needed ? (lang === "zh" ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : `+${hike.total_hike_pct}% · ${hike.rounds_needed}r`) : "—";
+    $("kpi-repack").textContent = best && trim ? money(best.net_gain_per_unit_cny) : "—";
 
-    // Trim note
-    const btnTrim = $("btn-apply-trim");
-    if (trim) {
-      currentTrimTarget = trim.target_height_cm;
-      $("lbl-trim").innerHTML = lang === "zh"
-        ? `当前触发抛重！压箱至 <b>${trim.target_height_cm} cm</b> 可省运费 <b>${money(trim.freight_saved_cny)}</b>，新税净利变为 <b style="color:${trim.new_profit_2027_cny >= 0 ? "var(--gain)" : "var(--loss)"}">${money(trim.new_profit_2027_cny)}</b>`
-        : `Volumetric triggered. Trim to <b>${trim.target_height_cm} cm</b> to save <b>${money(trim.freight_saved_cny)}</b> → net <b style="color:${trim.new_profit_2027_cny >= 0 ? "var(--gain)" : "var(--loss)"}">${money(trim.new_profit_2027_cny)}</b>`;
-      btnTrim.textContent = lang === "zh" ? `一键压到 ${trim.target_height_cm} cm 看看` : `Trim to ${trim.target_height_cm} cm`;
-      btnTrim.style.display = "block";
+    const volChip = pr.ogl.volumetric_triggered ? (lang === "zh" ? `抛重 ${pr.ogl.vol_g}g` : `DIM ${pr.ogl.vol_g}g`) : (lang === "zh" ? "按实重" : "Actual wt");
+    $("lbl-vol-chip").textContent = volChip;
+
+    // Exact target tick mark on slider
+    const slider = $("in-height");
+    const minH = Number(slider.min), maxH = Number(slider.max);
+    const targetH = trim ? trim.target_height_cm : null;
+    if (targetH !== null && targetH >= minH && targetH <= maxH) {
+      const pct = ((targetH - minH) / (maxH - minH)) * 100;
+      $("tick-mark").style.left = `${pct}%`;
+      $("tick-mark").style.opacity = "1";
+      $("tick-lbl").style.left = `${pct}%`;
+      $("tick-lbl").textContent = `${targetH} cm`;
+      $("tick-lbl").style.opacity = "1";
+      $("trim-slot").innerHTML = `<button type="button" class="trim-cta" id="btn-trim">${lang === "zh" ? `压到 ${targetH} cm · 省 ${money(trim.freight_saved_cny)} →` : `Trim to ${targetH} cm · save ${money(trim.freight_saved_cny)} →`}</button>`;
+      $("btn-trim").onclick = () => { slider.value = targetH; recalc(); };
     } else {
-      currentTrimTarget = null;
-      $("lbl-trim").textContent = lang === "zh" ? "当前尺寸未触发体积重计费（按实重计费）。" : "No volumetric surcharge at this height.";
-      btnTrim.style.display = "none";
+      $("tick-mark").style.opacity = "0";
+      $("tick-lbl").style.opacity = "0";
+      $("trim-slot").innerHTML = `<div class="trim-ok">● ${lang === "zh" ? "已按实重计费" : "Billed at actual weight"}</div>`;
     }
 
-    // Stacked cost bar
-    const c = p.costs_2026_cny;
+    // Minimal 4-segment cost bar
+    const c = pr.costs_2026_cny;
     const fees = c.commission + c.acquiring_and_contract + c.extra + c.elec_service_fee;
-    const totalScale = Math.max(p.sale_price_cny, c.total + vatCost);
+    const scale = Math.max(1, pr.sale_price_cny, c.total + vat);
     const segs = [
-      { label: lang === "zh" ? "进货+国内" : "COGS", val: c.purchase + c.domestic, color: "#141413" },
-      { label: lang === "zh" ? "OGL 运费" : "OGL", val: c.freight, color: "#5C5B55" },
-      { label: lang === "zh" ? "平台费" : "Fees", val: fees, color: "#9C9A91" },
-      { label: lang === "zh" ? "22% 新税" : "VAT", val: vatCost, color: "#C89B3C" },
-      { label: lang === "zh" ? (p27 >= 0 ? "净利" : "亏损") : (p27 >= 0 ? "Net" : "Loss"), val: Math.abs(p27), color: p27 >= 0 ? "#1F5F3A" : "#B42318" },
+      ["#111111", c.purchase + c.domestic],
+      ["#6e6d66", c.freight],
+      ["#c9c6bb", fees + vat],
+      [p27 >= 0 ? "#166534" : "#c4281c", Math.abs(p27)],
     ];
-    $("cost-bar").innerHTML = segs.map(s => `<div class="seg" style="width:${(s.val / Math.max(1, totalScale) * 100).toFixed(2)}%;background:${s.color}"></div>`).join("");
-    $("cost-legend").innerHTML = segs.map(s => `<span><i style="display:inline-block;width:9px;height:9px;background:${s.color};margin-right:4px;"></i>${esc(s.label)} ${money(s.val)}</span>`).join("");
+    $("cost-bar").innerHTML = segs.map(([col, v]) => `<div class="seg" style="width:${(v / scale * 100).toFixed(2)}%;background:${col}"></div>`).join("");
+    $("bar-meta").innerHTML = `<span>${lang === "zh" ? "货" : "COGS"} ${money(c.purchase + c.domestic)} · ${lang === "zh" ? "运" : "OGL"} ${money(c.freight)}</span><span>${lang === "zh" ? "费+税" : "Fees+VAT"} ${money(fees + vat)}</span>`;
 
-    // Chatbot vs Arbiter
-    const naiveVat = (c.purchase + c.domestic) * (payload.vat_2027_pct / 100);
+    // Compare tab
+    const naiveVat = (c.purchase + c.domestic) * (p.vat_2027_pct / 100);
     $("cmp-body").innerHTML = [
-      [lang === "zh" ? "新税口径" : "VAT base", `<span class="badge b-loss">×${payload.vat_2027_pct}% (${money(naiveVat)})</span>`, `<span class="badge b-gain">${payload.vat_2027_pct}/${100 + payload.vat_2027_pct} (${money(vatCost)})</span>`],
-      [lang === "zh" ? "抛重计费" : "DIM check", `<span class="badge b-loss">${lang === "zh" ? "漏算" : "Missed"}</span>`, ogl.volumetric_triggered ? `<span class="badge b-warn">÷12 (${ogl.vol_g}g)</span>` : `<span class="badge b-gain">${lang === "zh" ? "安全" : "OK"}</span>`],
-      [lang === "zh" ? "涨价建议" : "Hike plan", `<span class="badge b-loss">${lang === "zh" ? "一把涨丢绿标" : "1-shot risk"}</span>`, `<span class="badge b-gain">${hike.rounds_needed || 0}r ≤9.5%</span>`],
-    ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+      [lang === "zh" ? "税基" : "VAT", `<span class="tag tag-loss">${money(naiveVat)}</span>`, `<span class="tag tag-safe">${money(vat)}</span>`],
+      [lang === "zh" ? "抛重" : "DIM", `<span class="tag tag-loss">${lang === "zh" ? "漏算" : "Miss"}</span>`, pr.ogl.volumetric_triggered ? `<span class="tag tag-warn">${pr.ogl.vol_g}g</span>` : `<span class="tag tag-safe">OK</span>`],
+      [lang === "zh" ? "涨价" : "Hike", `<span class="tag tag-loss">${lang === "zh" ? "掉绿标" : "1-shot"}</span>`, `<span class="tag tag-safe">${hike.rounds_needed || 0}r ≤9.5%</span>`],
+    ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${r[2]}</td></tr>`).join("");
 
-    // MOQ quote
-    if (quote.quotes && quote.quotes.length) {
-      $("moq-body").innerHTML = quote.quotes.map(q => `<tr>
-        <td><b>${q.moq}</b>${q.recommended ? ` <span class="badge b-gain">${lang === "zh" ? "推荐" : "BEST"}</span>` : ""}</td>
-        <td class="r num">${money(q.effective_repack_cost_cny)}</td>
-        <td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--gain)" : "var(--loss)"}">${money(q.net_gain_per_unit_cny)}</td>
-        <td class="r num">${money(q.total_batch_gain_cny)}</td>
-      </tr>`).join("");
-    } else {
-      $("moq-body").innerHTML = `<tr><td colspan="4" style="color:var(--muted);">${lang === "zh" ? "当前高度未触发抛重，暂无需定制压箱。" : "No carton trim needed at current height."}</td></tr>`;
-    }
-
-    // Ramp steps
-    if (hike.steps && hike.steps.length) {
-      $("ramp-body").innerHTML = hike.steps.map(s => `<tr>
-        <td>R${s.round}</td>
-        <td class="r num">${money(s.from_price)} → ${money(s.to_price)}</td>
-        <td class="r num">+${s.step_pct}%</td>
-      </tr>`).join("");
-    } else {
-      $("ramp-body").innerHTML = `<tr><td colspan="3" style="color:var(--muted);">${lang === "zh" ? "当前售价已达标，无需涨价。" : "No hike needed."}</td></tr>`;
-    }
-
-    // 3x3 stress matrix
-    $("matrix-body").innerHTML = (opt.stress_matrix || []).map(row => `<tr>
-      <th style="text-align:left;">${esc(row.scenario)}</th>
-      ${row.cells.map(cell => {
-        const bg = cell.status === "BREACH" ? "var(--loss-bg)" : cell.status === "WARN" ? "var(--warn-bg)" : "var(--gain-bg)";
-        const fg = cell.status === "BREACH" ? "var(--loss)" : cell.status === "WARN" ? "var(--warn)" : "var(--gain)";
-        return `<td class="num" style="background:${bg};color:${fg};">${money(cell.profit_cny)}</td>`;
-      }).join("")}
-    </tr>`).join("");
+    $("moq-body").innerHTML = quote.quotes?.length
+      ? quote.quotes.map(q => `<tr><td><b>${q.moq}</b>${q.recommended ? ` <span class="tag tag-safe">${lang === "zh" ? "优选" : "BEST"}</span>` : ""}</td><td class="r num">${money(q.effective_repack_cost_cny)}</td><td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--safe)" : "var(--loss)"};font-weight:700;">${money(q.net_gain_per_unit_cny)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="color:var(--muted);">${lang === "zh" ? "无需压箱" : "No repack needed"}</td></tr>`;
   }
 
-  async function loadRealCase() {
+  async function loadCase() {
     try {
-      const resp = await fetch(api("/api/case"));
-      if (!resp.ok) return;
-      const c = await resp.json();
-      const s = c.summary;
-      $("case-summary").innerHTML = [
-        [s.skus, lang === "zh" ? "脱敏真实在售 SKU" : "Real Verified SKUs"],
-        [`${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}`, lang === "zh" ? "平均每件净利" : "Avg Profit / Unit"],
-        [`${s.flip_to_loss} + ${s.already_loss_2026}`, lang === "zh" ? "由赚转亏 + 原亏" : "Flip Loss + Pre-Loss"],
-        [`+${s.avg_required_hike_pct}%`, lang === "zh" ? "保利平均需涨 (全需≥3轮)" : "Avg Required Hike"],
-      ].map(([b, l]) => `<div class="mini-stat"><b class="num">${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
-
-      const sorted = [...c.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny);
-      $("case-body").innerHTML = sorted.map((it, idx) => {
-        const isFlip = it.profit_2026_cny >= 0 && it.profit_2027_no_hike_cny < 0;
-        const isLoss = it.profit_2027_no_hike_cny < 0;
-        const badge = isFlip ? `<span class="badge b-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>`
-          : isLoss ? `<span class="badge b-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>`
-          : it.volumetric_flag ? `<span class="badge b-warn">${lang === "zh" ? "抛重" : "VOL"}</span>`
-          : `<span class="badge b-gain">${lang === "zh" ? "赚" : "OK"}</span>`;
-        return `<tr class="row-click" data-idx="${idx}">
-          <td class="mono">${esc(it.id)}</td>
-          <td>${esc(lang === "zh" ? it.label_cn : it.label_en)}</td>
-          <td class="r num">${money(it.sale_price_cny)}</td>
-          <td class="r num">${esc(it.weight_g)}</td>
-          <td class="r num">${money(it.profit_2026_cny)}</td>
-          <td class="r num" style="color:${isLoss ? "var(--loss)" : "var(--gain)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td>
-          <td class="r num">+${esc(it.required_hike_pct)}%</td>
-          <td>${badge}</td>
-        </tr>`;
-      }).join("");
-
-      $("case-body").querySelectorAll("tr").forEach(tr => {
-        tr.addEventListener("click", () => {
-          const it = sorted[Number(tr.dataset.idx)];
-          applyPreset({
-            sku: it.id,
-            purchase_cny: it.purchase_cny,
-            domestic_cny: it.domestic_cny || 0,
-            sale_price_cny: it.sale_price_cny,
-            commission_pct: it.commission_pct,
-            weight_g: it.weight_g,
-            length_cm: it.length_cm,
-            width_cm: it.width_cm,
-            height_cm: it.height_cm,
-            vat_2027_pct: 22,
-          });
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
+      const r = await fetch(api("/api/case"));
+      if (r.ok) { realData = await r.json(); renderCase(); }
     } catch (_) {}
   }
 
-  function applyLang() {
-    document.querySelectorAll("[data-zh]").forEach(el => {
-      el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en;
+  function renderCase() {
+    if (!realData) return;
+    const s = realData.summary;
+    $("case-strip").innerHTML = `<span><strong>${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}</strong>${lang === "zh" ? "均利" : "avg"}</span><span><strong>${s.flip_to_loss}</strong>${lang === "zh" ? "款转亏" : "flip"}</span><span><strong>${s.already_loss_2026}</strong>${lang === "zh" ? "款原亏" : "pre-loss"}</span>`;
+    const sorted = [...realData.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny);
+    $("case-body").innerHTML = sorted.map((it, i) => {
+      const flip = it.profit_2026_cny >= 0 && it.profit_2027_no_hike_cny < 0;
+      const loss = it.profit_2027_no_hike_cny < 0;
+      const tag = flip ? `<span class="tag tag-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>` : loss ? `<span class="tag tag-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>` : it.volumetric_flag ? `<span class="tag tag-warn">${lang === "zh" ? "抛" : "DIM"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "赚" : "OK"}</span>`;
+      return `<tr class="row-click" data-i="${i}"><td class="mono">${esc(it.id)}</td><td>${esc(lang === "zh" ? it.label_cn : it.label_en)}</td><td class="r num">${money(it.profit_2026_cny)}</td><td class="r num" style="color:${loss ? "var(--loss)" : "var(--safe)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td><td class="r num">+${esc(it.required_hike_pct)}%</td><td>${tag}</td></tr>`;
+    }).join("");
+    $("case-body").querySelectorAll("tr").forEach(tr => {
+      tr.onclick = () => {
+        const it = sorted[Number(tr.dataset.i)];
+        loadPreset({ sku: it.id, purchase_cny: it.purchase_cny, domestic_cny: 0, sale_price_cny: it.sale_price_cny, commission_pct: it.commission_pct, weight_g: it.weight_g, length_cm: it.length_cm, width_cm: it.width_cm, height_cm: it.height_cm, vat_2027_pct: 22 }, true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
     });
-    $("hook").innerHTML = lang === "zh"
-      ? `<strong>一句话听懂：</strong>这跟「寄大轻箱被按体积多收运费，加上平台新税按到手价倒扣 22/122」是一个道理。普通 AI 口算十次错九次，这里<strong>所有钱全由本地代码实时算出来</strong>；往左拖一下左边箱子高度滑块，立刻看到亏钱货怎么零涨价翻回赚钱。`
-      : `<strong>In 5 seconds:</strong> Think of shipping a light oversized box that gets billed by volume, plus a new tax deducted from the selling price (22/122) instead of cost × 22%. Regular chatbots miss this constantly. Here <strong>every number comes from local Python</strong> — drag the height slider left to flip a loss back to profit.`;
-    recalc();
-    loadRealCase();
   }
 
+  $("csv-input").addEventListener("change", async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    $("csv-out").innerHTML = "";
+    try {
+      const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length < 2) throw new Error("Need header + 1 row");
+      const h = lines[0].split(",").map(s => s.trim().toLowerCase());
+      const col = (...n) => h.findIndex(x => n.includes(x));
+      const iP = col("purchase_cny", "purchase", "cost"), iS = col("sale_price_cny", "sale_price", "price");
+      if (iP < 0 || iS < 0) throw new Error("Missing purchase_cny / sale_price_cny");
+      const skus = lines.slice(1).map((ln, idx) => {
+        const c = ln.split(",").map(s => s.trim());
+        const g = (...n) => { const k = col(...n); return k >= 0 && c[k] !== "" ? Number(c[k]) : undefined; };
+        return { sku_id: c[col("sku_id", "sku", "id")] || `SKU-${idx + 1}`, name: c[col("name", "title")] || `Item ${idx + 1}`, purchase_cny: Number(c[iP]), sale_price_cny: Number(c[iS]), domestic_cny: g("domestic_cny", "domestic") ?? 0, weight_g: g("weight_g", "weight") ?? 300, length_cm: g("length_cm", "length") ?? 20, width_cm: g("width_cm", "width") ?? 20, height_cm: g("height_cm", "height") ?? 10, commission_pct: g("commission_pct", "commission") ?? 12 };
+      });
+      const r = await fetch(api("/api/batch"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: payload().vat_2027_pct }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Batch failed");
+      $("csv-out").innerHTML = `<div class="case-strip"><span><strong>${d.summary.total}</strong>SKU</span><span><strong style="color:var(--loss)">${d.summary.critical}</strong>${lang === "zh" ? "亏" : "Loss"}</span><span><strong>${d.summary.warning}</strong>${lang === "zh" ? "警" : "Warn"}</span><span><strong style="color:var(--safe)">${d.summary.safe}</strong>${lang === "zh" ? "稳" : "Safe"}</span></div>`;
+    } catch (err) {
+      $("csv-out").innerHTML = `<div class="err" style="display:block;">${esc(err.message)}</div>`;
+    }
+  });
+
   document.querySelectorAll("[data-preset]").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.onclick = () => {
       document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      applyPreset(PRESETS[btn.dataset.preset]);
-    });
+      loadPreset(PRESETS[btn.dataset.preset], true);
+    };
   });
-  ["in-purchase", "in-domestic", "in-sale", "in-comm", "in-weight", "in-vat", "in-len", "in-wid", "in-height"].forEach(id => {
-    $(id).addEventListener("input", scheduleRecalc);
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["compare", "case25", "csv"].forEach(v => { $("view-" + v).hidden = v !== btn.dataset.view; });
+    };
   });
-  $("btn-apply-trim").addEventListener("click", () => {
-    if (currentTrimTarget != null) { $("in-height").value = currentTrimTarget; recalc(); }
-  });
-  $("btn-jump-case").addEventListener("click", () => $("real-case-sec").scrollIntoView({ behavior: "smooth" }));
-  $("btn-lang").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); });
+  ["in-purchase", "in-domestic", "in-sale", "in-comm", "in-weight", "in-vat", "in-len", "in-wid", "in-height"].forEach(id => $(id).addEventListener("input", schedule));
+  $("btn-lang").onclick = () => {
+    lang = lang === "zh" ? "en" : "zh";
+    document.querySelectorAll("[data-zh]").forEach(el => { el.textContent = lang === "zh" ? el.dataset.zh : el.dataset.en; });
+    recalc(); renderCase();
+  };
 
-  recalc();
-  loadRealCase();
+  loadPreset(PRESETS.tc02, true);
+  loadCase();
 })();
 </script>
 </body>
