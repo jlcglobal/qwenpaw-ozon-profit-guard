@@ -1,4 +1,4 @@
-# OZON 22% 增值税核价与压箱工具（Ozon Profit Guard v2.3.3）
+# OZON 22% 增值税核价与压箱工具（Ozon Profit Guard v2.3.4）
 
 [![CI](https://github.com/jlcglobal/qwenpaw-ozon-profit-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/jlcglobal/qwenpaw-ozon-profit-guard/actions/workflows/ci.yml)
 
@@ -44,7 +44,7 @@
 ## 相关链接
 
 - [AgentScope 插件广场（App · 已通过安全校验）](https://platform.agentscope.io/plugins/jlc-ozon-profit-guard)
-- [网页版（含独立纸箱厂演示站）](https://ozon-profit-guard.pages.dev)
+- [网页版（含独立纸箱厂演示站；右下角对话框为海外开源运行时组件，保留英文）](https://ozon-profit-guard.pages.dev)
 - [魔搭 AgentHub](https://www.modelscope.cn/agents/jlcglobal/ozon-profit-guard)
 - 源头开源仓库（122 Stars） [`jlcglobal/jlc-global-ozon-auto-listing`](https://github.com/jlcglobal/jlc-global-ozon-auto-listing)
 

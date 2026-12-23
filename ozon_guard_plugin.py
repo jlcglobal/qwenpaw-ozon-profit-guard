@@ -166,7 +166,7 @@ def create_app(tools: Any) -> PawApp:
 
     @app.route("/health")
     async def health(_context, _request: HttpRequest):
-        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.3.3", "network": False})
+        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.3.4", "network": False})
 
     @app.route("/")
     @app.route("/index.html")

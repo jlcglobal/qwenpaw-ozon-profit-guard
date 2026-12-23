@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "jlc-ozon-profit-guard-agent",
   "name": "OZON 22% 增值税核价与压箱顾问",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "author": "博乐叔叔 (JLC GLOBAL)",
   "license": "MIT",
   "description": "帮俄罗斯跨境卖家（OZON / Wildberries）算清 2027 年 22% 增值税后的真实利润，并给出压箱省运费、分轮安全调价方案。内置 25 款在售商品脱敏实测和 7 个本地算价工具，不靠大模型口算。",
