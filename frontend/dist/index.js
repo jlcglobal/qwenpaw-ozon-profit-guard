@@ -1,4 +1,4 @@
-// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.2
+// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.3
 // Aligned with JLCPro theme-tokens.css: 宣纸 · 墨砚 · 朱砂印 + Georgia tnum/lnum serif numbers.
 const host = globalThis.window?.QwenPaw;
 if (!host) throw new Error("QwenPaw host is unavailable");
@@ -92,7 +92,7 @@ function OzonProfitGuardApp() {
         h("h1", null, "Ozon Profit Guard"),
         h("span", { className: "opg-pill" }, zh ? "2027 年 22% 税率" : "22% VAT"),
       ),
-      h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? "本地计算 · 博乐叔叔" : "v2.3.2"),
+      h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? "本地计算 · 博乐叔叔" : "v2.3.3"),
     ),
     h("div", { className: "opg-wrap" },
       h("div", { className: "opg-guide" }, zh ? "① 选个商品 → ② 拖动滑块调低箱高 → ③ 看右侧盈亏变化" : "① Pick item → ② Drag slider → ③ Loss flips to profit"),

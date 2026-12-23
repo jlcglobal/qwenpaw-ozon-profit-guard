@@ -12,7 +12,7 @@ from pathlib import Path
 
 from qwenpaw.plugins.testing import PluginTestHost
 
-PLUGIN = Path(r"D:\GEMINI\projects\qwenpaw-ozon-profit-guard")
+PLUGIN = Path(__file__).resolve().parent.parent
 POSITIVE = [
     ("jlc_calc_ogl_profit", {"purchase_cny": 58, "domestic_cny": 3, "sale_price_cny": 100, "weight_g": 300, "length_cm": 20, "width_cm": 20, "height_cm": 10, "commission_pct": 15},
      lambda d: d["profit_2026_cny"] > 0 and d["vat_2027"]["profit_if_no_hike_cny"] < 0),
