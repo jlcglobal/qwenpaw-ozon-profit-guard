@@ -5,242 +5,266 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ozon Profit Guard</title>
 <style>
+  /* 100% aligned with JLCPro theme-tokens.css: 宣纸 · 墨砚 · 朱砂印 + Georgia tnum/lnum */
   :root {
-    --paper: #f6f5f0;
-    --paper-2: #fbfaf6;
-    --surface: #ffffff;
-    --ink: #111111;
-    --ink-soft: #4b4b46;
-    --muted: #7d7c74;
-    --line: #dcd9cf;
-    --line-soft: #e9e7df;
-    --loss: #c4281c;
-    --loss-bg: #fcf0ee;
-    --safe: #166534;
-    --safe-bg: #eef8f1;
-    --warn: #9a5806;
-    --warn-bg: #fdf7ea;
-    --signal: #f2c230;
-    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --num: "DIN Alternate", "Bahnschrift", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    --serif: "Source Serif 4", Georgia, "Times New Roman", "Songti SC", serif;
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+    --canvas: #f3f2ee;
+    --surface: #fbfbf9;
+    --raised: #ffffff;
+    --field: #ebe9e4;
+    --line: rgba(31, 29, 26, 0.09);
+    --line-strong: rgba(31, 29, 26, 0.16);
+    --ink: #1f1d1a;
+    --ink-2: #5f5b55;
+    --ink-3: #67625b;
+    --primary: #c2412a;
+    --primary-bg: #f3d6cf;
+    --ok: #456136;
+    --ok-bg: #e2ecdc;
+    --warn: #7a5615;
+    --warn-bg: #f5ead3;
+    --err: #8a3f3f;
+    --err-bg: #f5e1df;
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 14px 30px -22px rgba(31, 29, 26, 0.22);
+    --r-card: 20px;
+    --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-sans: "JLC Geist", "Geist", "Inter", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    --font-serif-num: Georgia, "Songti SC", "Noto Serif SC", "STSong", serif;
+    --font-mono: "JLC Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0; padding: 0; background: var(--paper); color: var(--ink);
-    font-family: var(--sans); font-size: 13px; line-height: 1.5;
-    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    margin: 0; padding: 0; background: var(--canvas); color: var(--ink);
+    font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5;
+    letter-spacing: -0.006em; -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: var(--ink); color: var(--paper); }
-  .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
-  .mono { font-family: var(--mono); }
+  ::selection { background: rgba(194, 65, 42, 0.18); color: var(--ink); }
+  .num {
+    font-family: var(--font-serif-num);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "lnum";
+    letter-spacing: -0.015em;
+  }
+  .mono { font-family: var(--font-mono); }
 
-  /* Masthead — exact flagship style */
+  /* Masthead */
   .masthead {
     display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 18px 36px 16px; background: var(--surface); border-bottom: 2px solid var(--ink);
+    padding: 18px 36px; background: var(--surface); border-bottom: 1px solid var(--line-strong);
   }
-  .masthead-left { display: flex; align-items: center; gap: 16px; }
+  .masthead-left { display: flex; align-items: center; gap: 14px; }
   .masthead h1 {
-    margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 700;
-    letter-spacing: -0.025em; line-height: 1;
+    margin: 0; font-family: var(--font-serif-num); font-size: 24px; font-weight: 700;
+    letter-spacing: -0.02em; line-height: 1;
   }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
-    color: var(--loss); background: var(--loss-bg); border: 1px solid var(--loss);
-    padding: 3px 9px 3px 8px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    color: var(--primary); background: var(--primary-bg); border: 1px solid rgba(194, 65, 42, 0.25);
+    padding: 3px 10px; border-radius: 999px;
   }
   .pill .dot {
-    position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--loss);
+    position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
   }
   .pill.is-busy .dot::after {
     content: ""; position: absolute; inset: -4px; border-radius: 50%;
-    border: 1px solid var(--loss); animation: ring 0.9s var(--ease) infinite;
+    border: 1px solid var(--primary); animation: ring 0.9s var(--ease-paper) infinite;
   }
-  .masthead-right { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .masthead-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-3); }
   .lang-btn {
-    background: transparent; color: var(--ink); border: 1px solid var(--ink);
-    padding: 4px 10px; font-family: var(--mono); font-size: 10px; font-weight: 700;
-    letter-spacing: 0.04em; cursor: pointer;
-    transition: background 140ms var(--ease), color 140ms var(--ease);
+    background: var(--raised); color: var(--ink); border: 1px solid var(--line-strong);
+    padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: background 180ms var(--ease-paper), color 180ms var(--ease-paper), border-color 180ms var(--ease-paper);
   }
-  .lang-btn:hover { background: var(--ink); color: var(--paper); }
+  .lang-btn:hover { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
-  /* Container */
-  .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 36px 56px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 22px 36px 52px; }
+
+  /* Quiet 1-2-3 guide line — anyone understands in 5 seconds */
+  .guide {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--ink-2); margin-bottom: 22px;
+  }
+  .guide b {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700;
+    background: var(--ink); color: var(--surface); margin-right: 4px; font-family: var(--font-sans);
+  }
+  .guide .arr { color: var(--ink-3); opacity: 0.55; }
 
   /* Preset hairline tabs */
   .tabs {
-    display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line);
-    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 28px;
   }
   .tab {
-    position: relative; background: none; border: 0; padding: 0 0 12px; cursor: pointer;
-    font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted);
-    transition: color 160ms var(--ease);
+    position: relative; background: none; border: 0; padding: 0 0 11px; cursor: pointer;
+    font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; color: var(--ink-3);
+    transition: color 180ms var(--ease-paper);
   }
   .tab:hover { color: var(--ink); }
   .tab.active { color: var(--ink); font-weight: 600; }
   .tab::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-    background: var(--ink); transform: scaleX(0); transform-origin: left;
-    transition: transform 240ms var(--ease);
+    background: var(--primary); transform: scaleX(0); transform-origin: left;
+    transition: transform 260ms var(--ease-paper);
   }
   .tab.active::after { transform: scaleX(1); }
-  .tab-tag { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-left: auto; padding-bottom: 12px; }
+  .tab-tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-left: auto; padding-bottom: 11px; }
 
-  /* Hero: 2 calm columns, generous whitespace */
+  /* Hero */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 40px;
+    display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 36px;
     align-items: start;
   }
   @media (max-width: 860px) {
     .masthead { padding: 14px 18px; }
-    .wrap { padding: 20px 18px 40px; }
-    .hero { grid-template-columns: 1fr; gap: 28px; }
+    .wrap { padding: 18px 18px 40px; }
+    .hero { grid-template-columns: 1fr; gap: 24px; }
   }
 
-  /* Left: One hero slider + quiet collapsed drawer */
-  .ctrl-card { animation: rise 360ms var(--ease) both; }
-  .ctrl-kicker {
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted);
-    text-transform: uppercase; margin-bottom: 10px;
+  /* Left control card */
+  .ctrl-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); padding: 26px 28px;
+    animation: rise 400ms var(--ease-paper) both;
   }
-  .height-row {
-    display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px;
-  }
-  .height-num { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
-  .height-unit { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .ctrl-kicker { font-size: 12px; color: var(--ink-3); margin-bottom: 10px; }
+  .height-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .height-num { font-size: 46px; font-weight: 700; line-height: 1; color: var(--ink); }
+  .height-unit { font-size: 14px; color: var(--ink-3); margin-left: 4px; }
   .slider-track { position: relative; padding: 12px 0; }
   input[type="range"] {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 2px;
-    background: var(--line); outline: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+    background: var(--field); border-radius: 999px; outline: none; cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: var(--ink); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--ink);
-    cursor: grab; transition: transform 140ms var(--ease);
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--primary); border: 3px solid var(--raised);
+    box-shadow: 0 2px 8px rgba(194, 65, 42, 0.32); cursor: grab;
+    transition: transform 160ms var(--ease-paper);
   }
-  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
   .tick-mark {
-    position: absolute; top: 10px; width: 1px; height: 14px; background: var(--safe);
-    pointer-events: none; transition: left 240ms var(--ease), opacity 200ms var(--ease);
+    position: absolute; top: 9px; width: 1.5px; height: 15px; background: var(--ok);
+    pointer-events: none; transition: left 260ms var(--ease-paper), opacity 200ms var(--ease-paper);
   }
   .tick-lbl {
-    position: absolute; top: 26px; transform: translateX(-50%);
-    font-family: var(--mono); font-size: 10px; color: var(--safe); white-space: nowrap;
-    pointer-events: none; transition: left 240ms var(--ease), opacity 200ms var(--ease);
+    position: absolute; top: 27px; transform: translateX(-50%);
+    font-size: 11px; color: var(--ok); white-space: nowrap; font-weight: 600;
+    pointer-events: none; transition: left 260ms var(--ease-paper), opacity 200ms var(--ease-paper);
   }
   .trim-cta {
-    margin-top: 28px; display: inline-flex; align-items: center; gap: 8px;
-    background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
-    padding: 9px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: transform 160ms var(--ease), background 160ms var(--ease), opacity 200ms var(--ease);
+    margin-top: 28px; display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary); color: #ffffff; border: 0; border-radius: 999px;
+    padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 20px -10px rgba(194, 65, 42, 0.55);
+    transition: transform 180ms var(--ease-paper), background 180ms var(--ease-paper);
   }
-  .trim-cta:hover { background: #262623; transform: translateY(-1px); }
-  .trim-cta:active { transform: translateY(0); }
+  .trim-cta:hover { background: #a9371f; transform: translateY(-1px); }
   .trim-ok {
     margin-top: 28px; display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--mono); font-size: 11px; color: var(--safe);
+    font-size: 12.5px; font-weight: 600; color: var(--ok);
+    background: var(--ok-bg); padding: 6px 12px; border-radius: 999px;
   }
 
-  /* Collapsed parameter drawer */
-  .drawer {
-    margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px;
-  }
+  .drawer { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
   .drawer summary {
-    cursor: pointer; list-style: none; font-family: var(--mono); font-size: 11px;
-    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
-    user-select: none; transition: color 140ms var(--ease);
+    cursor: pointer; list-style: none; font-size: 12px; color: var(--ink-3);
+    display: flex; justify-content: space-between; align-items: center; user-select: none;
   }
   .drawer summary:hover { color: var(--ink); }
   .drawer summary::-webkit-details-marker { display: none; }
   .fields {
-    margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px;
-    animation: rise 240ms var(--ease) both;
+    margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+    animation: rise 260ms var(--ease-paper) both;
   }
-  label { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 0; }
+  label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--ink-3); min-width: 0; }
   input[type="number"] {
-    width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line);
-    background: var(--surface); color: var(--ink); font-family: var(--num); font-size: 14px;
-    transition: border-color 140ms var(--ease);
+    width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong);
+    border-radius: 10px; background: var(--field); color: var(--ink);
+    font-family: var(--font-serif-num); font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "lnum"; font-size: 15px;
+    transition: border-color 160ms var(--ease-paper), background 160ms var(--ease-paper);
   }
-  input[type="number"]:focus { outline: none; border-color: var(--ink); }
+  input[type="number"]:focus { outline: none; border-color: var(--primary); background: var(--raised); }
 
-  /* Right: Hero verdict card — ONE big number */
+  /* Right verdict card — JLCPro宣纸大圆角 + Georgia衬线大数字 */
   .verdict-card {
-    background: var(--surface); border: 1px solid var(--line); padding: 28px 30px 24px;
-    animation: rise 400ms var(--ease) 60ms both;
-    transition: background 280ms var(--ease), border-color 280ms var(--ease);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); padding: 28px 32px 26px;
+    animation: rise 440ms var(--ease-paper) 60ms both;
+    transition: background 320ms var(--ease-paper), border-color 320ms var(--ease-paper);
   }
-  .verdict-card.is-loss { background: var(--loss-bg); border-color: #e4bdb9; }
-  .verdict-card.is-safe { background: var(--safe-bg); border-color: #b7d7c2; }
+  .verdict-card.is-loss { background: var(--err-bg); border-color: rgba(138, 63, 63, 0.22); }
+  .verdict-card.is-safe { background: var(--ok-bg); border-color: rgba(69, 97, 54, 0.24); }
   .verdict-top {
     display: flex; justify-content: space-between; align-items: center;
-    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase;
+    font-size: 12px; color: var(--ink-2);
   }
   .verdict-num {
-    font-size: 64px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 12px 0 6px;
-    color: var(--ink); transition: color 240ms var(--ease);
+    font-size: 66px; font-weight: 700; line-height: 1.06; margin: 12px 0 6px;
+    color: var(--ink); transition: color 240ms var(--ease-paper);
   }
-  .verdict-card.is-loss .verdict-num { color: var(--loss); }
-  .verdict-card.is-safe .verdict-num { color: var(--safe); }
-  .verdict-num.is-pop { animation: num-pop 280ms var(--ease); }
-  .verdict-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+  .verdict-card.is-loss .verdict-num { color: var(--err); }
+  .verdict-card.is-safe .verdict-num { color: var(--ok); }
+  .verdict-num.is-pop { animation: num-pop 320ms var(--ease-paper); }
+  .verdict-sub { font-size: 13px; color: var(--ink-2); }
 
-  /* Slim 1-line cost bar */
   .bar {
-    margin-top: 22px; display: flex; height: 6px; width: 100%; background: var(--line-soft);
-    overflow: hidden; transform-origin: left center;
+    margin-top: 22px; display: flex; height: 8px; width: 100%; background: rgba(31, 29, 26, 0.08);
+    border-radius: 999px; overflow: hidden; transform-origin: left center;
   }
-  .bar.is-grow { animation: bar-grow 520ms var(--ease-io) both; }
-  .seg { height: 100%; transition: width 280ms var(--ease); }
+  .bar.is-grow { animation: bar-grow 540ms var(--ease-paper) both; }
+  .seg { height: 100%; transition: width 320ms var(--ease-paper); }
   .bar-meta {
     display: flex; justify-content: space-between; margin-top: 8px;
-    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    font-size: 12px; color: var(--ink-2);
   }
 
-  /* 3 quiet micro KPIs */
   .micro-row {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--line); margin-top: 22px; padding-top: 16px; gap: 12px;
+    border-top: 1px solid var(--line-strong); margin-top: 22px; padding-top: 16px; gap: 12px;
   }
-  .micro-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-  .micro-val { font-size: 20px; font-weight: 700; margin-top: 3px; color: var(--ink); }
+  .micro-lbl { font-size: 11.5px; color: var(--ink-3); }
+  .micro-val { font-size: 22px; font-weight: 700; margin-top: 3px; color: var(--ink); }
 
-  /* Lower single-tab section */
-  .lower { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 24px; }
-  .sub-panel { animation: fade 260ms var(--ease) both; }
+  /* Lower single-tab drawer */
+  .lower { margin-top: 38px; }
+  .sub-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); padding: 20px 26px;
+    animation: fade 280ms var(--ease-paper) both;
+  }
   .clean-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   @media (max-width: 720px) { .clean-grid { grid-template-columns: 1fr; } }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line-soft); text-align: left; }
-  th { font-family: var(--mono); font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
   td.r, th.r { text-align: right; }
-  tr.row-click { cursor: pointer; transition: background 140ms var(--ease); }
-  tr.row-click:hover { background: var(--paper-2); }
+  tr.row-click { cursor: pointer; transition: background 140ms var(--ease-paper); }
+  tr.row-click:hover { background: var(--field); }
   .tag {
-    display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
-    padding: 1px 6px;
+    display: inline-block; font-size: 11.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px;
   }
-  .tag-loss { color: var(--loss); background: var(--loss-bg); }
-  .tag-safe { color: var(--safe); background: var(--safe-bg); }
+  .tag-loss { color: var(--err); background: var(--err-bg); }
+  .tag-safe { color: var(--ok); background: var(--ok-bg); }
   .tag-warn { color: var(--warn); background: var(--warn-bg); }
-  .case-strip { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
-  .case-strip strong { color: var(--ink); font-family: var(--num); font-size: 15px; margin-right: 4px; }
-  .scroll-tbl { max-height: 320px; overflow: auto; background: var(--surface); border: 1px solid var(--line); }
-  .err { margin-top: 12px; padding: 8px 10px; background: var(--loss-bg); color: var(--loss); border-left: 2px solid var(--loss); font-size: 12px; display: none; }
-  footer { margin-top: 40px; font-family: var(--mono); font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .case-strip { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; color: var(--ink-2); }
+  .case-strip strong { color: var(--ink); font-size: 17px; margin-right: 4px; }
+  .scroll-tbl { max-height: 300px; overflow: auto; }
+  .err { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: var(--err-bg); color: var(--err); font-size: 12.5px; display: none; }
+  footer {
+    margin-top: 30px; font-size: 11.5px; color: var(--ink-3);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
 
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  @keyframes num-pop { 0% { transform: scale(0.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
-  @keyframes ring { 0% { opacity: 0.85; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
+  @keyframes num-pop { 0% { transform: scale(0.95); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  @keyframes ring { 0% { opacity: 0.85; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.75); } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important; animation-delay: 0ms !important;
@@ -254,39 +278,47 @@
 <header class="masthead">
   <div class="masthead-left">
     <h1>Ozon Profit Guard</h1>
-    <span class="pill" id="vat-pill"><span class="dot"></span>22% VAT</span>
+    <span class="pill" id="vat-pill"><span class="dot"></span><span data-zh="22% 新税试算" data-en="22% VAT">22% 新税试算</span></span>
   </div>
   <div class="masthead-right">
-    <span id="lbl-mode">LOCAL PYTHON</span>
+    <span data-zh="博乐叔叔 · 本地算账不靠猜" data-en="Local Python · Zero Guesswork">博乐叔叔 · 本地算账不靠猜</span>
     <button type="button" class="lang-btn" id="btn-lang">EN / 中文</button>
   </div>
 </header>
 
 <main class="wrap">
+  <div class="guide" id="guide-line">
+    <span><b>1</b><span data-zh="选个商品" data-en="Pick an item">选个商品</span></span>
+    <span class="arr">→</span>
+    <span><b>2</b><span data-zh="往左拖滑块压矮箱子" data-en="Drag slider to shrink box">往左拖滑块压矮箱子</span></span>
+    <span class="arr">→</span>
+    <span><b>3</b><span data-zh="看右边框从亏变赚" data-en="Watch loss flip to profit">看右边框从亏变赚</span></span>
+  </div>
+
   <div class="tabs" role="tablist">
-    <button type="button" class="tab active" data-preset="tc02" data-zh="抛重露营灯" data-en="Volumetric Lantern">抛重露营灯</button>
-    <button type="button" class="tab" data-preset="tc01" data-zh="轻量标品" data-en="Light Parcel">轻量标品</button>
-    <button type="button" class="tab" data-preset="tc03" data-zh="200 欧元门槛" data-en="Over €200">200 欧元门槛</button>
+    <button type="button" class="tab active" data-preset="tc02" data-zh="露营灯（大箱亏钱例）" data-en="Lantern (Volumetric)">露营灯（大箱亏钱例）</button>
+    <button type="button" class="tab" data-preset="tc01" data-zh="轻量小件" data-en="Light Parcel">轻量小件</button>
+    <button type="button" class="tab" data-preset="tc03" data-zh="高价件（超 €200）" data-en="High Ticket (>€200)">高价件（超 €200）</button>
     <span class="tab-tag" id="lbl-sku">TC-02</span>
   </div>
 
   <section class="hero">
     <div class="ctrl-card">
-      <div class="ctrl-kicker" data-zh="拖动箱高 · 零涨价看亏转盈" data-en="DRAG BOX HEIGHT · FLIP LOSS TO PROFIT">拖动箱高 · 零涨价看亏转盈</div>
+      <div class="ctrl-kicker" data-zh="外箱高度（越矮越省体积运费）" data-en="Box height (lower cuts freight)">外箱高度（越矮越省体积运费）</div>
       <div class="height-row">
         <div><span class="height-num num" id="lbl-height">25.0</span><span class="height-unit">cm</span></div>
-        <span class="mono" style="font-size:11px;color:var(--muted);" id="lbl-vol-chip"></span>
+        <span style="font-size:12px;color:var(--ink-3);" id="lbl-vol-chip"></span>
       </div>
       <div class="slider-track">
         <input id="in-height" type="range" min="8" max="40" step="0.1" value="25" aria-label="Box height in cm">
         <div class="tick-mark" id="tick-mark" style="opacity:0;"></div>
-        <div class="tick-lbl" id="tick-lbl" style="opacity:0;"></div>
+        <div class="tick-lbl num" id="tick-lbl" style="opacity:0;"></div>
       </div>
       <div id="trim-slot"></div>
       <div class="err" id="err-box"></div>
 
       <details class="drawer">
-        <summary><span data-zh="调整参数" data-en="Edit parameters">调整参数</span><span>▾</span></summary>
+        <summary><span data-zh="自己改价格和尺寸" data-en="Edit price & dimensions">自己改价格和尺寸</span><span>▾</span></summary>
         <div class="fields">
           <label><span data-zh="进价 ¥" data-en="Cost ¥">进价 ¥</span><input type="number" id="in-purchase" step="0.5" min="0" value="65"></label>
           <label><span data-zh="国内 ¥" data-en="Domestic ¥">国内 ¥</span><input type="number" id="in-domestic" step="0.5" min="0" value="5"></label>
@@ -302,64 +334,64 @@
 
     <div class="verdict-card is-loss" id="verdict-card">
       <div class="verdict-top">
-        <span data-zh="2027 新税单件净利" data-en="2027 NET / UNIT">2027 新税单件净利</span>
-        <span id="lbl-tier">OGL BIG</span>
+        <span data-zh="2027 新税后每卖 1 件" data-en="2027 net profit per unit">2027 新税后每卖 1 件</span>
+        <span id="lbl-tier">大件·按体积算运费</span>
       </div>
       <div class="verdict-num num" id="kpi-2027">¥-10.10</div>
-      <div class="verdict-sub" id="kpi-sub">2026 ¥33.18 → 22/122 扣 ¥43.28</div>
+      <div class="verdict-sub num" id="kpi-sub">2026 年赚 ¥33.18 → 到手价倒扣新税 ¥43.28</div>
 
       <div class="bar is-grow" id="cost-bar"></div>
-      <div class="bar-meta" id="bar-meta"></div>
+      <div class="bar-meta num" id="bar-meta"></div>
 
       <div class="micro-row">
         <div>
-          <div class="micro-lbl" data-zh="保本价" data-en="Breakeven">保本价</div>
+          <div class="micro-lbl" data-zh="保本要卖" data-en="Breakeven">保本要卖</div>
           <div class="micro-val num" id="kpi-be">¥255.81</div>
         </div>
         <div>
-          <div class="micro-lbl" data-zh="保利需涨" data-en="Safe Hike">保利需涨</div>
-          <div class="micro-val num" id="kpi-hike">3 轮</div>
+          <div class="micro-lbl" data-zh="不压箱需涨" data-en="Hike if no trim">不压箱需涨</div>
+          <div class="micro-val num" id="kpi-hike">+28.23% · 3轮</div>
         </div>
         <div>
-          <div class="micro-lbl" data-zh="压箱净省*" data-en="Repack Net*">压箱净省*</div>
-          <div class="micro-val num" id="kpi-repack">¥16.23</div>
+          <div class="micro-lbl" data-zh="最多省运费" data-en="Max freight saved">最多省运费</div>
+          <div class="micro-val num" id="kpi-save">¥17.73</div>
         </div>
       </div>
     </div>
   </section>
 
   <section class="lower">
-    <div class="tabs" role="tablist" style="margin-bottom:20px;">
-      <button type="button" class="tab active" data-view="compare" data-zh="对比与报价" data-en="Compare">对比与报价</button>
-      <button type="button" class="tab" data-view="case25" data-zh="25 款真实货" data-en="25 Real SKUs">25 款真实货</button>
-      <button type="button" class="tab" data-view="csv" data-zh="批量 CSV" data-en="Batch CSV">批量 CSV</button>
+    <div class="tabs" role="tablist" style="margin-bottom:18px;">
+      <button type="button" class="tab active" data-view="compare" data-zh="为什么不直接问 AI" data-en="Why not chatbots?">为什么不直接问 AI</button>
+      <button type="button" class="tab" data-view="case25" data-zh="25 款真实店测算" data-en="25 Real SKUs">25 款真实店测算</button>
+      <button type="button" class="tab" data-view="csv" data-zh="传自己的表" data-en="Upload CSV">传自己的表</button>
     </div>
 
-    <div id="view-compare" class="sub-panel">
+    <div id="view-compare" class="sub-card">
       <div class="clean-grid">
         <table>
-          <thead><tr><th data-zh="对比项" data-en="Check">对比项</th><th data-zh="普通 AI" data-en="Chatbot">普通 AI</th><th class="r" data-zh="代码仲裁" data-en="Arbiter">代码仲裁</th></tr></thead>
+          <thead><tr><th data-zh="哪里容易算错" data-en="Common trap">哪里容易算错</th><th data-zh="直接问 AI" data-en="Chatbot">直接问 AI</th><th class="r" data-zh="这里用代码算" data-en="Code">这里用代码算</th></tr></thead>
           <tbody id="cmp-body"></tbody>
         </table>
         <table>
-          <thead><tr><th data-zh="纸箱 MOQ*" data-en="MOQ*">纸箱 MOQ*</th><th class="r" data-zh="单件成本" data-en="Unit Cost">单件成本</th><th class="r" data-zh="单件净省" data-en="Net / Unit">单件净省</th></tr></thead>
+          <thead><tr><th data-zh="定制箱起订量*" data-en="Demo MOQ*">定制箱起订量*</th><th class="r" data-zh="新箱摊销成本" data-en="Box cost">新箱摊销成本</th><th class="r" data-zh="每件净省" data-en="Net saved">每件净省</th></tr></thead>
           <tbody id="moq-body"></tbody>
         </table>
       </div>
     </div>
 
-    <div id="view-case25" class="sub-panel" hidden>
+    <div id="view-case25" class="sub-card" hidden>
       <div class="case-strip" id="case-strip"></div>
       <div class="scroll-tbl">
         <table>
           <thead>
             <tr>
               <th>ID</th>
-              <th data-zh="品类" data-en="Item">品类</th>
+              <th data-zh="商品" data-en="Item">商品</th>
               <th class="r">2026</th>
               <th class="r">2027</th>
               <th class="r" data-zh="需涨" data-en="Hike">需涨</th>
-              <th data-zh="状态" data-en="Flag">状态</th>
+              <th data-zh="状态" data-en="Status">状态</th>
             </tr>
           </thead>
           <tbody id="case-body"></tbody>
@@ -367,18 +399,18 @@
       </div>
     </div>
 
-    <div id="view-csv" class="sub-panel" hidden>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+    <div id="view-csv" class="sub-card" hidden>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
         <input id="csv-input" type="file" accept=".csv,text/csv">
-        <span class="mono" style="font-size:11px;color:var(--muted);" data-zh="本地解析 · 最多 500 行 · 零上传外网" data-en="Local only · max 500 rows">本地解析 · 最多 500 行 · 零上传外网</span>
+        <span style="font-size:12px;color:var(--ink-3);" data-zh="只在你电脑本地算（最多 500 行，不上传外网）" data-en="Runs locally · max 500 rows">只在你电脑本地算（最多 500 行，不上传外网）</span>
       </div>
       <div id="csv-out"></div>
     </div>
   </section>
 
   <footer>
-    <span data-zh="* 纸箱报价为演示价目表，不产生真实下单 · 25 款为脱敏自有店铺数据（国内 ¥0，不含广告）" data-en="* Demo carton price list · 25 de-identified live SKUs (domestic ¥0, no ads)">* 纸箱报价为演示价目表，不产生真实下单 · 25 款为脱敏自有店铺数据（国内 ¥0，不含广告）</span>
-    <span>博乐叔叔 · v2.3.0</span>
+    <span data-zh="* 起订量纸箱价格为演示数据（非真实下单，仅参考换箱贵过省的运费就不划算）· 25 款为脱敏自有店铺快照" data-en="* Demo carton rates (not real orders) · 25 de-identified store SKUs">* 起订量纸箱价格为演示数据（非真实下单，仅参考换箱贵过省的运费就不划算）· 25 款为脱敏自有店铺快照</span>
+    <span class="mono">v2.3.1</span>
   </footer>
 </main>
 
@@ -459,7 +491,6 @@
     const p26 = pr.profit_2026_cny, p27 = pr.vat_2027.profit_if_no_hike_cny;
     const vat = pr.vat_2027.vat_cost_at_current_price_cny;
     const trim = opt.box_micro_trim;
-    const best = quote.quotes?.find(q => q.recommended) || quote.quotes?.[1];
 
     const card = $("verdict-card");
     const numEl = $("kpi-2027");
@@ -473,16 +504,24 @@
     }
     lastSign = sign;
 
-    $("lbl-tier").textContent = (pr.ogl.tier || "OVER").split("（")[0].toUpperCase();
-    $("kpi-sub").textContent = lang === "zh" ? `2026 ${money(p26)} → 新税扣 ${money(vat)}` : `2026 ${money(p26)} → VAT ${money(vat)}`;
+    const tierRaw = pr.ogl.tier || "";
+    const tierPlain = lang === "zh"
+      ? (tierRaw.includes("计抛重") ? "大件 · 按体积算运费" : tierRaw.includes("轻小") ? "轻小件 · 按实重" : "按实重计费")
+      : (tierRaw.split("（")[0] || "OVER");
+    $("lbl-tier").textContent = tierPlain;
+    $("kpi-sub").textContent = lang === "zh"
+      ? `2026 年 ${money(p26)} → 到手价倒扣新税 ${money(vat)}`
+      : `2026 ${money(p26)} → inclusive VAT ${money(vat)}`;
     $("kpi-be").textContent = money(pr.vat_2027.breakeven_2027_cny);
     $("kpi-hike").textContent = hike.rounds_needed ? (lang === "zh" ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : `+${hike.total_hike_pct}% · ${hike.rounds_needed}r`) : "—";
-    $("kpi-repack").textContent = best && trim ? money(best.net_gain_per_unit_cny) : "—";
+    $("kpi-save").textContent = trim ? money(trim.freight_saved_cny) : "¥0.00";
 
-    const volChip = pr.ogl.volumetric_triggered ? (lang === "zh" ? `抛重 ${pr.ogl.vol_g}g` : `DIM ${pr.ogl.vol_g}g`) : (lang === "zh" ? "按实重" : "Actual wt");
+    const extraKg = ((pr.ogl.vol_g - p.weight_g) / 1000).toFixed(1);
+    const volChip = pr.ogl.volumetric_triggered
+      ? (lang === "zh" ? `多按体积算了 ${extraKg} kg` : `DIM +${extraKg} kg`)
+      : (lang === "zh" ? "没被多算体积重" : "Actual weight");
     $("lbl-vol-chip").textContent = volChip;
 
-    // Exact target tick mark on slider
     const slider = $("in-height");
     const minH = Number(slider.min), maxH = Number(slider.max);
     const targetH = trim ? trim.target_height_cm : null;
@@ -493,38 +532,36 @@
       $("tick-lbl").style.left = `${pct}%`;
       $("tick-lbl").textContent = `${targetH} cm`;
       $("tick-lbl").style.opacity = "1";
-      $("trim-slot").innerHTML = `<button type="button" class="trim-cta" id="btn-trim">${lang === "zh" ? `压到 ${targetH} cm · 省 ${money(trim.freight_saved_cny)} →` : `Trim to ${targetH} cm · save ${money(trim.freight_saved_cny)} →`}</button>`;
+      $("trim-slot").innerHTML = `<button type="button" class="trim-cta" id="btn-trim">${lang === "zh" ? `一键压到 ${targetH} cm · 省 ${money(trim.freight_saved_cny)} →` : `Trim to ${targetH} cm · save ${money(trim.freight_saved_cny)} →`}</button>`;
       $("btn-trim").onclick = () => { slider.value = targetH; recalc(); };
     } else {
       $("tick-mark").style.opacity = "0";
       $("tick-lbl").style.opacity = "0";
-      $("trim-slot").innerHTML = `<div class="trim-ok">● ${lang === "zh" ? "已按实重计费" : "Billed at actual weight"}</div>`;
+      $("trim-slot").innerHTML = `<div class="trim-ok">● ${lang === "zh" ? "已到实重档，没有多余体积费" : "No extra volumetric fee"}</div>`;
     }
 
-    // Minimal 4-segment cost bar
     const c = pr.costs_2026_cny;
     const fees = c.commission + c.acquiring_and_contract + c.extra + c.elec_service_fee;
     const scale = Math.max(1, pr.sale_price_cny, c.total + vat);
     const segs = [
-      ["#111111", c.purchase + c.domestic],
-      ["#6e6d66", c.freight],
-      ["#c9c6bb", fees + vat],
-      [p27 >= 0 ? "#166534" : "#c4281c", Math.abs(p27)],
+      ["#1f1d1a", c.purchase + c.domestic],
+      ["#7a746c", c.freight],
+      ["#c9c4b9", fees + vat],
+      [p27 >= 0 ? "#456136" : "#8a3f3f", Math.abs(p27)],
     ];
     $("cost-bar").innerHTML = segs.map(([col, v]) => `<div class="seg" style="width:${(v / scale * 100).toFixed(2)}%;background:${col}"></div>`).join("");
-    $("bar-meta").innerHTML = `<span>${lang === "zh" ? "货" : "COGS"} ${money(c.purchase + c.domestic)} · ${lang === "zh" ? "运" : "OGL"} ${money(c.freight)}</span><span>${lang === "zh" ? "费+税" : "Fees+VAT"} ${money(fees + vat)}</span>`;
+    $("bar-meta").innerHTML = `<span>${lang === "zh" ? "货" : "Cost"} ${money(c.purchase + c.domestic)} · ${lang === "zh" ? "运费" : "Freight"} ${money(c.freight)}</span><span>${lang === "zh" ? "佣金+新税" : "Fees+VAT"} ${money(fees + vat)}</span>`;
 
-    // Compare tab
     const naiveVat = (c.purchase + c.domestic) * (p.vat_2027_pct / 100);
     $("cmp-body").innerHTML = [
-      [lang === "zh" ? "税基" : "VAT", `<span class="tag tag-loss">${money(naiveVat)}</span>`, `<span class="tag tag-safe">${money(vat)}</span>`],
-      [lang === "zh" ? "抛重" : "DIM", `<span class="tag tag-loss">${lang === "zh" ? "漏算" : "Miss"}</span>`, pr.ogl.volumetric_triggered ? `<span class="tag tag-warn">${pr.ogl.vol_g}g</span>` : `<span class="tag tag-safe">OK</span>`],
-      [lang === "zh" ? "涨价" : "Hike", `<span class="tag tag-loss">${lang === "zh" ? "掉绿标" : "1-shot"}</span>`, `<span class="tag tag-safe">${hike.rounds_needed || 0}r ≤9.5%</span>`],
+      [lang === "zh" ? "新税怎么算" : "Tax formula", `<span class="tag tag-loss num">${money(naiveVat)}</span>`, `<span class="tag tag-safe num">${money(vat)}</span>`],
+      [lang === "zh" ? "体积重运费" : "Volume fee", `<span class="tag tag-loss">${lang === "zh" ? "常漏算" : "Missed"}</span>`, pr.ogl.volumetric_triggered ? `<span class="tag tag-warn num">+${extraKg} kg</span>` : `<span class="tag tag-safe">${lang === "zh" ? "无" : "OK"}</span>`],
+      [lang === "zh" ? "怎么涨价" : "Price hike", `<span class="tag tag-loss">${lang === "zh" ? "一把涨丢流量" : "1-shot"}</span>`, `<span class="tag tag-safe num">${hike.rounds_needed || 0}${lang === "zh" ? " 轮慢慢涨" : "r safe"}</span>`],
     ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${r[2]}</td></tr>`).join("");
 
     $("moq-body").innerHTML = quote.quotes?.length
-      ? quote.quotes.map(q => `<tr><td><b>${q.moq}</b>${q.recommended ? ` <span class="tag tag-safe">${lang === "zh" ? "优选" : "BEST"}</span>` : ""}</td><td class="r num">${money(q.effective_repack_cost_cny)}</td><td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--safe)" : "var(--loss)"};font-weight:700;">${money(q.net_gain_per_unit_cny)}</td></tr>`).join("")
-      : `<tr><td colspan="3" style="color:var(--muted);">${lang === "zh" ? "无需压箱" : "No repack needed"}</td></tr>`;
+      ? quote.quotes.map(q => `<tr><td class="num"><b>${q.moq}</b>${lang === "zh" ? " 个" : ""}${q.recommended ? ` <span class="tag tag-safe">${lang === "zh" ? "参考" : "BEST"}</span>` : ""}</td><td class="r num">${money(q.effective_repack_cost_cny)}</td><td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--ok)" : "var(--err)"};font-weight:700;">${money(q.net_gain_per_unit_cny)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="color:var(--ink-3);">${lang === "zh" ? "当前不用换箱" : "No repack needed"}</td></tr>`;
   }
 
   async function loadCase() {
@@ -537,13 +574,13 @@
   function renderCase() {
     if (!realData) return;
     const s = realData.summary;
-    $("case-strip").innerHTML = `<span><strong>${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}</strong>${lang === "zh" ? "均利" : "avg"}</span><span><strong>${s.flip_to_loss}</strong>${lang === "zh" ? "款转亏" : "flip"}</span><span><strong>${s.already_loss_2026}</strong>${lang === "zh" ? "款原亏" : "pre-loss"}</span>`;
+    $("case-strip").innerHTML = `<span><strong class="num">${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}</strong>${lang === "zh" ? "平均利润" : "avg"}</span><span><strong class="num">${s.flip_to_loss}</strong>${lang === "zh" ? "款从赚变亏" : "flip"}</span><span><strong class="num">${s.already_loss_2026}</strong>${lang === "zh" ? "款原本就亏" : "loss"}</span>`;
     const sorted = [...realData.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny);
     $("case-body").innerHTML = sorted.map((it, i) => {
       const flip = it.profit_2026_cny >= 0 && it.profit_2027_no_hike_cny < 0;
       const loss = it.profit_2027_no_hike_cny < 0;
-      const tag = flip ? `<span class="tag tag-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>` : loss ? `<span class="tag tag-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>` : it.volumetric_flag ? `<span class="tag tag-warn">${lang === "zh" ? "抛" : "DIM"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "赚" : "OK"}</span>`;
-      return `<tr class="row-click" data-i="${i}"><td class="mono">${esc(it.id)}</td><td>${esc(lang === "zh" ? it.label_cn : it.label_en)}</td><td class="r num">${money(it.profit_2026_cny)}</td><td class="r num" style="color:${loss ? "var(--loss)" : "var(--safe)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td><td class="r num">+${esc(it.required_hike_pct)}%</td><td>${tag}</td></tr>`;
+      const tag = flip ? `<span class="tag tag-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>` : loss ? `<span class="tag tag-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>` : it.volumetric_flag ? `<span class="tag tag-warn">${lang === "zh" ? "抛重" : "DIM"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "赚" : "OK"}</span>`;
+      return `<tr class="row-click" data-i="${i}"><td class="mono">${esc(it.id)}</td><td>${esc(lang === "zh" ? it.label_cn : it.label_en)}</td><td class="r num">${money(it.profit_2026_cny)}</td><td class="r num" style="color:${loss ? "var(--err)" : "var(--ok)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td><td class="r num">+${esc(it.required_hike_pct)}%</td><td>${tag}</td></tr>`;
     }).join("");
     $("case-body").querySelectorAll("tr").forEach(tr => {
       tr.onclick = () => {
@@ -560,11 +597,11 @@
     $("csv-out").innerHTML = "";
     try {
       const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (lines.length < 2) throw new Error("Need header + 1 row");
+      if (lines.length < 2) throw new Error("需要表头加至少 1 行商品");
       const h = lines[0].split(",").map(s => s.trim().toLowerCase());
       const col = (...n) => h.findIndex(x => n.includes(x));
       const iP = col("purchase_cny", "purchase", "cost"), iS = col("sale_price_cny", "sale_price", "price");
-      if (iP < 0 || iS < 0) throw new Error("Missing purchase_cny / sale_price_cny");
+      if (iP < 0 || iS < 0) throw new Error("缺少 purchase_cny / sale_price_cny 列");
       const skus = lines.slice(1).map((ln, idx) => {
         const c = ln.split(",").map(s => s.trim());
         const g = (...n) => { const k = col(...n); return k >= 0 && c[k] !== "" ? Number(c[k]) : undefined; };
@@ -573,7 +610,7 @@
       const r = await fetch(api("/api/batch"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: payload().vat_2027_pct }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Batch failed");
-      $("csv-out").innerHTML = `<div class="case-strip"><span><strong>${d.summary.total}</strong>SKU</span><span><strong style="color:var(--loss)">${d.summary.critical}</strong>${lang === "zh" ? "亏" : "Loss"}</span><span><strong>${d.summary.warning}</strong>${lang === "zh" ? "警" : "Warn"}</span><span><strong style="color:var(--safe)">${d.summary.safe}</strong>${lang === "zh" ? "稳" : "Safe"}</span></div>`;
+      $("csv-out").innerHTML = `<div class="case-strip"><span><strong class="num">${d.summary.total}</strong>SKU</span><span><strong class="num" style="color:var(--err)">${d.summary.critical}</strong>${lang === "zh" ? "亏" : "Loss"}</span><span><strong class="num">${d.summary.warning}</strong>${lang === "zh" ? "偏薄" : "Warn"}</span><span><strong class="num" style="color:var(--ok)">${d.summary.safe}</strong>${lang === "zh" ? "稳" : "Safe"}</span></div>`;
     } catch (err) {
       $("csv-out").innerHTML = `<div class="err" style="display:block;">${esc(err.message)}</div>`;
     }

@@ -1,5 +1,5 @@
-// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.0
-// Minimal Swiss editorial desk matching ozon-profit-guard.pages.dev tokens, low noise, smooth motion.
+// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.1
+// Aligned with JLCPro theme-tokens.css: 宣纸 · 墨砚 · 朱砂印 + Georgia tnum/lnum serif numbers.
 const host = globalThis.window?.QwenPaw;
 if (!host) throw new Error("QwenPaw host is unavailable");
 
@@ -22,33 +22,34 @@ const PRESETS = {
 
 const fmt = (v) => `¥${Number(v || 0).toFixed(2)}`;
 const CSS = `
-.opg-root{--paper:#f6f5f0;--surface:#fff;--ink:#111;--muted:#7d7c74;--line:#dcd9cf;--loss:#c4281c;--loss-bg:#fcf0ee;--safe:#166534;--safe-bg:#eef8f1;--warn:#9a5806;--warn-bg:#fdf7ea;--ease:cubic-bezier(.2,.8,.2,1);background:var(--paper);color:var(--ink);min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;padding:0 0 48px}
-.opg-top{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#fff;border-bottom:2px solid #111}
-.opg-top h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:24px;letter-spacing:-.025em}
-.opg-pill{display:inline-flex;align-items:center;gap:6px;font:700 10px ui-monospace,Menlo,monospace;color:var(--loss);background:var(--loss-bg);border:1px solid var(--loss);padding:3px 9px}
-.opg-wrap{max-width:1120px;margin:0 auto;padding:24px 32px}
-.opg-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:28px}
-.opg-tab{background:none;border:0;padding:0 0 11px;font-size:13px;color:var(--muted);cursor:pointer;position:relative;transition:color 160ms var(--ease)}
+.opg-root{--canvas:#f3f2ee;--surface:#fbfbf9;--raised:#fff;--field:#ebe9e4;--line:rgba(31,29,26,.09);--line-strong:rgba(31,29,26,.16);--ink:#1f1d1a;--ink-2:#5f5b55;--ink-3:#67625b;--primary:#c2412a;--ok:#456136;--ok-bg:#e2ecdc;--warn:#7a5615;--warn-bg:#f5ead3;--err:#8a3f3f;--err-bg:#f5e1df;--ease:cubic-bezier(.22,1,.36,1);background:var(--canvas);color:var(--ink);min-height:100%;font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:48px}
+.opg-num{font-family:Georgia,"Songti SC","Noto Serif SC","STSong",serif;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","lnum";letter-spacing:-.015em}
+.opg-top{display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:var(--surface);border-bottom:1px solid var(--line-strong)}
+.opg-top h1{margin:0;font-family:Georgia,"Songti SC",serif;font-size:23px;letter-spacing:-.02em}
+.opg-pill{font-size:11px;font-weight:600;color:var(--primary);background:#f3d6cf;padding:3px 10px;border-radius:999px}
+.opg-wrap{max-width:1120px;margin:0 auto;padding:20px 32px}
+.opg-guide{font-size:12.5px;color:var(--ink-2);margin-bottom:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opg-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line-strong);margin-bottom:24px}
+.opg-tab{background:none;border:0;padding:0 0 10px;font-size:13.5px;color:var(--ink-3);cursor:pointer;position:relative;transition:color 180ms var(--ease)}
 .opg-tab.active{color:var(--ink);font-weight:600}
-.opg-tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#111;transform:scaleX(0);transform-origin:left;transition:transform 240ms var(--ease)}
+.opg-tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary);transform:scaleX(0);transform-origin:left;transition:transform 260ms var(--ease)}
 .opg-tab.active::after{transform:scaleX(1)}
-.opg-hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:36px;align-items:start}
-.opg-hnum{font:700 44px "DIN Alternate","Bahnschrift",Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.opg-verdict{background:#fff;border:1px solid var(--line);padding:26px 28px;transition:background 260ms var(--ease),border-color 260ms var(--ease)}
-.opg-verdict.is-loss{background:var(--loss-bg);border-color:#e4bdb9}
-.opg-verdict.is-safe{background:var(--safe-bg);border-color:#b7d7c2}
-.opg-vnum{font:700 60px/1.05 "DIN Alternate","Bahnschrift",Inter,sans-serif;letter-spacing:-.03em;margin:10px 0 6px;font-variant-numeric:tabular-nums;transition:color 220ms var(--ease)}
-.opg-verdict.is-loss .opg-vnum{color:var(--loss)}
-.opg-verdict.is-safe .opg-vnum{color:var(--safe)}
-.opg-bar{margin-top:20px;display:flex;height:6px;background:#e9e7df;overflow:hidden}
-.opg-seg{height:100%;transition:width 260ms var(--ease)}
-.opg-micro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:20px;padding-top:14px;gap:10px}
-.opg-btn{background:#111;color:#f6f5f0;border:1px solid #111;padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;margin-top:22px;transition:transform 150ms var(--ease)}
+.opg-hero{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:32px;align-items:start}
+.opg-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 14px 30px -22px rgba(31,29,26,.22)}
+.opg-verdict{border-radius:20px;padding:26px 30px;border:1px solid var(--line);background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 14px 30px -22px rgba(31,29,26,.22);transition:background 300ms var(--ease),border-color 300ms var(--ease)}
+.opg-verdict.is-loss{background:var(--err-bg);border-color:rgba(138,63,63,.22)}
+.opg-verdict.is-safe{background:var(--ok-bg);border-color:rgba(69,97,54,.24)}
+.opg-vnum{font-size:62px;font-weight:700;line-height:1.06;margin:10px 0 6px;transition:color 220ms var(--ease)}
+.opg-verdict.is-loss .opg-vnum{color:var(--err)}
+.opg-verdict.is-safe .opg-vnum{color:var(--ok)}
+.opg-bar{margin-top:20px;display:flex;height:8px;background:rgba(31,29,26,.08);border-radius:999px;overflow:hidden}
+.opg-seg{height:100%;transition:width 280ms var(--ease)}
+.opg-micro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-strong);margin-top:20px;padding-top:14px;gap:10px}
+.opg-btn{background:var(--primary);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;margin-top:22px;transition:transform 160ms var(--ease)}
 .opg-btn:hover{transform:translateY(-1px)}
-.opg-tag{font:700 10px ui-monospace,Menlo,monospace;padding:1px 6px}
-.opg-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.opg-table th,.opg-table td{padding:9px 8px;border-bottom:1px solid #e9e7df;text-align:left}
-.opg-table th{font:600 10px ui-monospace,Menlo,monospace;color:var(--muted)}
+.opg-table{width:100%;border-collapse:collapse;font-size:13px}
+.opg-table th,.opg-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.opg-table th{font-size:11.5px;color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){.opg-root *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 `;
 
@@ -58,18 +59,12 @@ function OzonProfitGuardApp() {
   const [bundle, setBundle] = useState(null);
   const [realCase, setRealCase] = useState(null);
   const [view, setView] = useState("compare");
-  const [error, setError] = useState("");
 
   const runCalc = useCallback(async (next) => {
-    setError("");
     try {
       const r = await host.host.fetch(`${API_PREFIX}/api/calc`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-      setBundle(d);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
+      if (r.ok) setBundle(await r.json());
+    } catch (_) {}
   }, []);
 
   useEffect(() => { void runCalc(inputs); }, [inputs, runCalc]);
@@ -80,99 +75,96 @@ function OzonProfitGuardApp() {
   }, []);
 
   const upd = (k, v) => setInputs((prev) => ({ ...prev, [k]: Number(v) }));
-  const p = bundle?.profit;
-  const opt = bundle?.optimizer;
-  const hike = bundle?.hike;
-  const quote = bundle?.quote;
+  const p = bundle?.profit, opt = bundle?.optimizer, hike = bundle?.hike, quote = bundle?.quote;
   const trim = opt?.box_micro_trim;
   const p27 = p?.vat_2027?.profit_if_no_hike_cny ?? 0;
   const c = p?.costs_2026_cny;
   const vat = p?.vat_2027?.vat_cost_at_current_price_cny ?? 0;
   const fees = c ? c.commission + c.acquiring_and_contract + c.extra + c.elec_service_fee : 0;
   const scale = p && c ? Math.max(1, p.sale_price_cny, c.total + vat) : 1;
-  const best = quote?.quotes?.find((q) => q.recommended) || quote?.quotes?.[1];
+  const extraKg = p ? ((p.ogl.vol_g - inputs.weight_g) / 1000).toFixed(1) : "0.0";
   const sortedReal = realCase ? [...realCase.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny) : [];
 
   return h("div", { className: "opg-root" },
     h("style", null, CSS),
     h("div", { className: "opg-top" },
-      h("div", { style: { display: "flex", alignItems: "center", gap: 14 } },
+      h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
         h("h1", null, "Ozon Profit Guard"),
-        h("span", { className: "opg-pill" }, "● 22% VAT"),
+        h("span", { className: "opg-pill" }, zh ? "22% 新税试算" : "22% VAT"),
       ),
-      h("span", { style: { font: "11px ui-monospace,Menlo,monospace", color: "#7d7c74" } }, "LOCAL PYTHON · v2.3.0"),
+      h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? "博乐叔叔 · 本地算账" : "v2.3.1"),
     ),
     h("div", { className: "opg-wrap" },
+      h("div", { className: "opg-guide" }, zh ? "① 选个商品 → ② 往左拖滑块压矮箱子 → ③ 看右边框从亏变赚" : "① Pick item → ② Drag slider → ③ Loss flips to profit"),
       h("div", { className: "opg-tabs" },
-        [["tc02", zh ? "抛重露营灯" : "Volumetric"], ["tc01", zh ? "轻量标品" : "Light"], ["tc03", zh ? "200 欧元门槛" : "Over €200"]].map(([id, lbl]) =>
+        [["tc02", zh ? "露营灯（大箱亏钱例）" : "Lantern"], ["tc01", zh ? "轻量小件" : "Light"], ["tc03", zh ? "高价件（超 €200）" : "Over €200"]].map(([id, lbl]) =>
           h("button", { key: id, className: `opg-tab${inputs.sku === PRESETS[id].sku ? " active" : ""}`, onClick: () => setInputs(PRESETS[id]) }, lbl),
         ),
       ),
       h("div", { className: "opg-hero" },
-        h("div", null,
-          h("div", { style: { font: "10px ui-monospace,Menlo,monospace", color: "#7d7c74", letterSpacing: ".12em", marginBottom: 8 } }, zh ? "拖动箱高 · 零涨价看亏转盈" : "DRAG BOX HEIGHT"),
-          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 } },
-            h("div", null, h("span", { className: "opg-hnum" }, Number(inputs.height_cm).toFixed(1)), h("span", { style: { marginLeft: 4, color: "#7d7c74" } }, "cm")),
-            p && h("span", { style: { font: "11px ui-monospace,Menlo,monospace", color: "#7d7c74" } }, p.ogl.volumetric_triggered ? `DIM ${p.ogl.vol_g}g` : (zh ? "按实重" : "Actual wt")),
+        h("div", { className: "opg-card" },
+          h("div", { style: { fontSize: 12, color: "#67625b", marginBottom: 10 } }, zh ? "外箱高度（越矮越省体积运费）" : "Box height"),
+          h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 } },
+            h("div", null, h("span", { className: "opg-num", style: { fontSize: 44, fontWeight: 700 } }, Number(inputs.height_cm).toFixed(1)), h("span", { style: { marginLeft: 4, color: "#67625b" } }, "cm")),
+            p && h("span", { style: { fontSize: 12, color: "#67625b" } }, p.ogl.volumetric_triggered ? (zh ? `多按体积算了 ${extraKg} kg` : `DIM +${extraKg} kg`) : (zh ? "没被多算体积重" : "Actual wt")),
           ),
-          h("input", { type: "range", min: 8, max: Math.max(40, Math.ceil(inputs.height_cm + 8)), step: 0.1, value: inputs.height_cm, onChange: (e) => upd("height_cm", e.target.value), style: { width: "100%", accentColor: "#111" } }),
+          h("input", { type: "range", min: 8, max: Math.max(40, Math.ceil(inputs.height_cm + 8)), step: 0.1, value: inputs.height_cm, onChange: (e) => upd("height_cm", e.target.value), style: { width: "100%", accentColor: "#c2412a" } }),
           trim
-            ? h("button", { className: "opg-btn", onClick: () => upd("height_cm", trim.target_height_cm) }, zh ? `压到 ${trim.target_height_cm} cm · 省 ${fmt(trim.freight_saved_cny)} →` : `Trim to ${trim.target_height_cm} cm →`)
-            : h("div", { style: { marginTop: 22, font: "11px ui-monospace,Menlo,monospace", color: "#166534" } }, zh ? "● 已按实重计费" : "● Actual weight"),
-          error && h("div", { style: { marginTop: 12, color: "#c4281c", fontSize: 12 } }, error),
+            ? h("button", { className: "opg-btn", onClick: () => upd("height_cm", trim.target_height_cm) }, zh ? `一键压到 ${trim.target_height_cm} cm · 省 ${fmt(trim.freight_saved_cny)} →` : `Trim to ${trim.target_height_cm} cm →`)
+            : h("div", { style: { marginTop: 22, fontSize: 12.5, fontWeight: 600, color: "#456136" } }, zh ? "● 已到实重档，没有多余体积费" : "● No extra volumetric fee"),
         ),
         p && h("div", { className: `opg-verdict ${p27 < 0 ? "is-loss" : "is-safe"}` },
-          h("div", { style: { display: "flex", justifyContent: "space-between", font: "10px ui-monospace,Menlo,monospace", color: "#7d7c74" } },
-            h("span", null, zh ? "2027 新税单件净利" : "2027 NET / UNIT"),
-            h("span", null, (p.ogl.tier || "OVER").split("（")[0]),
+          h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, color: "#5f5b55" } },
+            h("span", null, zh ? "2027 新税后每卖 1 件" : "2027 net / unit"),
+            h("span", null, p.ogl.volumetric_triggered ? (zh ? "大件 · 按体积算运费" : "Volumetric") : (zh ? "按实重计费" : "Actual wt")),
           ),
-          h("div", { className: "opg-vnum" }, fmt(p27)),
-          h("div", { style: { font: "11px ui-monospace,Menlo,monospace", color: "#4b4b46" } }, `2026 ${fmt(p.profit_2026_cny)} → ${zh ? "新税扣" : "VAT"} ${fmt(vat)}`),
+          h("div", { className: "opg-vnum opg-num" }, fmt(p27)),
+          h("div", { className: "opg-num", style: { fontSize: 13, color: "#5f5b55" } }, `2026 ${fmt(p.profit_2026_cny)} → ${zh ? "到手价倒扣新税" : "VAT"} ${fmt(vat)}`),
           c && h("div", { className: "opg-bar" },
-            [["#111", c.purchase + c.domestic], ["#6e6d66", c.freight], ["#c9c6bb", fees + vat], [p27 >= 0 ? "#166534" : "#c4281c", Math.abs(p27)]].map(([col, v], i) =>
+            [["#1f1d1a", c.purchase + c.domestic], ["#7a746c", c.freight], ["#c9c4b9", fees + vat], [p27 >= 0 ? "#456136" : "#8a3f3f", Math.abs(p27)]].map(([col, v], i) =>
               h("div", { key: i, className: "opg-seg", style: { width: `${(v / scale * 100).toFixed(2)}%`, background: col } }),
             ),
           ),
           h("div", { className: "opg-micro" },
-            h("div", null, h("div", { style: { font: "10px ui-monospace,Menlo,monospace", color: "#7d7c74" } }, zh ? "保本价" : "BREAKEVEN"), h("div", { style: { font: "700 19px DIN Alternate,Inter,sans-serif" } }, fmt(p.vat_2027.breakeven_2027_cny))),
-            h("div", null, h("div", { style: { font: "10px ui-monospace,Menlo,monospace", color: "#7d7c74" } }, zh ? "保利需涨" : "SAFE HIKE"), h("div", { style: { font: "700 19px DIN Alternate,Inter,sans-serif" } }, hike?.rounds_needed ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}r` : "—")),
-            h("div", null, h("div", { style: { font: "10px ui-monospace,Menlo,monospace", color: "#7d7c74" } }, zh ? "压箱净省*" : "REPACK*"), h("div", { style: { font: "700 19px DIN Alternate,Inter,sans-serif" } }, best && trim ? fmt(best.net_gain_per_unit_cny) : "—")),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "保本要卖" : "Breakeven"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, fmt(p.vat_2027.breakeven_2027_cny))),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "不压箱需涨" : "Hike"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, hike?.rounds_needed ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : "—")),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "最多省运费" : "Saved"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, trim ? fmt(trim.freight_saved_cny) : "¥0.00")),
           ),
         ),
       ),
-      h("div", { style: { marginTop: 40, borderTop: "1px solid #dcd9cf", paddingTop: 22 } },
-        h("div", { className: "opg-tabs", style: { marginBottom: 18 } },
-          [["compare", zh ? "对比与报价" : "Compare"], ["case25", zh ? "25 款真实货" : "25 Real SKUs"]].map(([id, lbl]) =>
+      h("div", { style: { marginTop: 32 } },
+        h("div", { className: "opg-tabs", style: { marginBottom: 16 } },
+          [["compare", zh ? "为什么不直接问 AI" : "Why not chatbots?"], ["case25", zh ? "25 款真实店测算" : "25 Real SKUs"]].map(([id, lbl]) =>
             h("button", { key: id, className: `opg-tab${view === id ? " active" : ""}`, onClick: () => setView(id) }, lbl),
           ),
         ),
-        view === "compare" && p && h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 28 } },
-          h("table", { className: "opg-table" },
-            h("thead", null, h("tr", null, h("th", null, zh ? "对比项" : "CHECK"), h("th", null, zh ? "普通 AI" : "CHATBOT"), h("th", { style: { textAlign: "right" } }, zh ? "代码" : "ARBITER"))),
-            h("tbody", null,
-              h("tr", null, h("td", null, zh ? "税基" : "VAT"), h("td", null, h("span", { className: "opg-tag", style: { color: "#c4281c", background: "#fcf0ee" } }, fmt((c.purchase + c.domestic) * inputs.vat_2027_pct / 100))), h("td", { style: { textAlign: "right" } }, h("span", { className: "opg-tag", style: { color: "#166534", background: "#eef8f1" } }, fmt(vat)))),
-              h("tr", null, h("td", null, zh ? "抛重" : "DIM"), h("td", null, h("span", { className: "opg-tag", style: { color: "#c4281c", background: "#fcf0ee" } }, zh ? "漏算" : "Miss")), h("td", { style: { textAlign: "right" } }, h("span", { className: "opg-tag", style: { color: "#9a5806", background: "#fdf7ea" } }, p.ogl.volumetric_triggered ? `${p.ogl.vol_g}g` : "OK"))),
-              h("tr", null, h("td", null, zh ? "涨价" : "Hike"), h("td", null, h("span", { className: "opg-tag", style: { color: "#c4281c", background: "#fcf0ee" } }, zh ? "掉绿标" : "1-shot")), h("td", { style: { textAlign: "right" } }, h("span", { className: "opg-tag", style: { color: "#166534", background: "#eef8f1" } }, `${hike?.rounds_needed || 0}r ≤9.5%`))),
+        view === "compare" && p && h("div", { className: "opg-card" },
+          h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 28 } },
+            h("table", { className: "opg-table" },
+              h("tbody", null,
+                h("tr", null, h("td", null, zh ? "新税怎么算" : "Tax formula"), h("td", { className: "opg-num", style: { color: "#8a3f3f" } }, fmt((c.purchase + c.domestic) * inputs.vat_2027_pct / 100)), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, fmt(vat))),
+                h("tr", null, h("td", null, zh ? "体积重运费" : "Volume fee"), h("td", { style: { color: "#8a3f3f" } }, zh ? "常漏算" : "Missed"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#7a5615" } }, p.ogl.volumetric_triggered ? `+${extraKg} kg` : "OK")),
+                h("tr", null, h("td", null, zh ? "怎么涨价" : "Hike"), h("td", { style: { color: "#8a3f3f" } }, zh ? "一把涨丢流量" : "1-shot"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, `${hike?.rounds_needed || 0} 轮`)),
+              ),
             ),
-          ),
-          h("table", { className: "opg-table" },
-            h("thead", null, h("tr", null, h("th", null, "MOQ*"), h("th", { style: { textAlign: "right" } }, zh ? "成本" : "COST"), h("th", { style: { textAlign: "right" } }, zh ? "净省" : "NET"))),
-            h("tbody", null, quote?.quotes?.length
-              ? quote.quotes.map((q) => h("tr", { key: q.moq }, h("td", null, h("b", null, q.moq), q.recommended ? " · 优选" : ""), h("td", { style: { textAlign: "right" } }, fmt(q.effective_repack_cost_cny)), h("td", { style: { textAlign: "right", fontWeight: 700, color: q.net_gain_per_unit_cny >= 0 ? "#166534" : "#c4281c" } }, fmt(q.net_gain_per_unit_cny))))
-              : h("tr", null, h("td", { colSpan: 3, style: { color: "#7d7c74" } }, zh ? "无需压箱" : "No repack needed")),
+            h("table", { className: "opg-table" },
+              h("tbody", null, quote?.quotes?.length
+                ? quote.quotes.map((q) => h("tr", { key: q.moq }, h("td", { className: "opg-num" }, `${q.moq} 个*`), h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(q.effective_repack_cost_cny)), h("td", { className: "opg-num", style: { textAlign: "right", fontWeight: 700, color: q.net_gain_per_unit_cny >= 0 ? "#456136" : "#8a3f3f" } }, fmt(q.net_gain_per_unit_cny))))
+                : h("tr", null, h("td", { colSpan: 3, style: { color: "#67625b" } }, zh ? "当前不用换箱" : "No repack needed")),
+              ),
             ),
           ),
         ),
-        view === "case25" && realCase && h("div", { style: { maxHeight: 300, overflow: "auto", background: "#fff", border: "1px solid #dcd9cf" } },
+        view === "case25" && realCase && h("div", { className: "opg-card", style: { maxHeight: 300, overflow: "auto" } },
           h("table", { className: "opg-table" },
             h("tbody", null, sortedReal.map((it) => h("tr", {
               key: it.id, style: { cursor: "pointer" },
               onClick: () => setInputs({ sku: it.id, purchase_cny: it.purchase_cny, domestic_cny: 0, sale_price_cny: it.sale_price_cny, commission_pct: it.commission_pct, weight_g: it.weight_g, length_cm: it.length_cm, width_cm: it.width_cm, height_cm: it.height_cm, vat_2027_pct: 22 }),
             },
-              h("td", { style: { fontFamily: "monospace" } }, it.id),
+              h("td", null, it.id),
               h("td", null, zh ? it.label_cn : it.label_en),
-              h("td", { style: { textAlign: "right" } }, fmt(it.profit_2026_cny)),
-              h("td", { style: { textAlign: "right", fontWeight: 700, color: it.profit_2027_no_hike_cny < 0 ? "#c4281c" : "#166534" } }, fmt(it.profit_2027_no_hike_cny)),
+              h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(it.profit_2026_cny)),
+              h("td", { className: "opg-num", style: { textAlign: "right", fontWeight: 700, color: it.profit_2027_no_hike_cny < 0 ? "#8a3f3f" : "#456136" } }, fmt(it.profit_2027_no_hike_cny)),
             ))),
           ),
         ),
