@@ -52,7 +52,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 #    结果：8 个测试通过（没装 QwenPaw 时跳过插件注册那 1 个）
 ```
 
-同一套计算逻辑也在网页版 Ozon Profit Guard 里用 JavaScript 实现了一遍，25 款真实商品两边结果完全一致（最大误差 ¥0.00）。
+同一套计算逻辑也在网页版 Ozon Profit Guard（[https://ozon-profit-guard.pages.dev](https://ozon-profit-guard.pages.dev) · [源码](https://github.com/jlcglobal/ozon-profit-guard) · [纸箱厂对端](https://carton-supplier-peer.pages.dev)）里用 JavaScript 实现了一遍，25 款真实商品两边结果完全一致（最大误差 ¥0.00）。
 
 ## 文件
 
