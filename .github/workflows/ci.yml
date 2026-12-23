@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Check Console frontend JS syntax
+        run: node --check frontend/dist/index.js
+      - name: Validate manifests and portability
+        run: |
+          python -c "import json, pathlib, re; root=pathlib.Path('.'); [json.loads((root/f).read_text(encoding='utf-8')) for f in ['plugin.json','agent.json','agent-card.json','data/real_store_case.json']]; bad=re.compile(r'D:[\\\\/]+GEMINI|C:[\\\\/]+Users|sk-[A-Za-z0-9_-]{20,}', re.I); hits=[str(q) for q in root.rglob('*') if '.git' not in q.parts and q.suffix in {'.py','.js','.json','.md','.html'} and bad.search(q.read_text(encoding='utf-8', errors='ignore'))]; assert not hits, hits; print('OK')"
