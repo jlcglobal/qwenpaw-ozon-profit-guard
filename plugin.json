@@ -1,0 +1,78 @@
+{
+  "id": "jlc-ozon-profit-guard",
+  "name": "Ozon Profit Guard v2 (俄语跨境 2027 税改与压箱仲裁器)",
+  "version": "2.1.0",
+  "description": "Zero-dependency neuro-symbolic Russian cross-border e-commerce (OZON / WB) 2027 22% VAT arbiter, volumetric box-trim optimizer, supplier MOQ repack negotiator, and green-badge ramp planner.",
+  "description_i18n": {
+    "zh-CN": "零依赖俄语跨境（OZON / WB）2027 22% 增值税盈亏体检、OGL 抛货压箱省钱反推、MOQ 纸箱报价仲裁与护绿标阶梯涨价插件",
+    "en-US": "Zero-dependency Russian cross-border 2027 22% VAT arbiter, OGL volumetric box-trim optimizer, supplier MOQ repack quote bridge, and <=9.5% hike planner"
+  },
+  "author": "JLC GLOBAL",
+  "entry": {
+    "backend": "ozon_guard_plugin.py"
+  },
+  "sdk": {
+    "version": "1.2.0",
+    "capabilities": [
+      "tools"
+    ]
+  },
+  "dependencies": [],
+  "qwenpaw_version": {
+    "min": "2.3.0",
+    "max": "2.4.0"
+  },
+  "meta": {
+    "tools": [
+      {
+        "name": "jlc_calc_ogl_profit",
+        "description": "Calculate OZON OGL 6-tier freight, volumetric trigger, 2026/2027 22% VAT breakeven, and EUR 200 status.",
+        "icon": "🧮",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_price_hike_plan",
+        "description": "Generate a <=9.5%/round green-badge safe price hike schedule.",
+        "icon": "📈",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_audit_sku_batch",
+        "description": "Batch audit SKUs (incl. 12-SKU catalog) for 2027 VAT risk, box_micro_trim, and safe hike rounds.",
+        "icon": "🛡️",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_crossborder_rules",
+        "description": "Look up OZON/WB guardrails: 2027 22% VAT, green badge, ad DRR/CTR stop-loss, OGL limits.",
+        "icon": "📘",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_optimize_and_stress_test",
+        "description": "Cross-domain optimizer: box micro-trim savings, OGL freight-cliff alerts, deadline lead-days, and 3x3 stress matrix.",
+        "icon": "🎯",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_quote_flatpack_repack",
+        "description": "MOQ 50/200/500 compressed carton repack quote & net savings arbitrage.",
+        "icon": "📦",
+        "requires_config": false,
+        "config_fields": []
+      },
+      {
+        "name": "jlc_real_store_case",
+        "description": "De-identified real store case: 25 unique verified live SKUs, 2026 vs 2027 net profit under 22% VAT.",
+        "icon": "🏪",
+        "requires_config": false,
+        "config_fields": []
+      }
+    ]
+  }
+}

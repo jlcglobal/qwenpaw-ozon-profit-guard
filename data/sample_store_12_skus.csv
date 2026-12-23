@@ -1,0 +1,13 @@
+sku_id,name,purchase_cny,domestic_cny,sale_price_cny,weight_g,length_cm,width_cm,height_cm,commission_pct
+TC-01,Car Organizer Box (Low-Ticket VAT Loss),58,3,100,300,20,20,10,15
+TC-02,Portable Camping Lantern (Volumetric Trap),65,5,240,2200,45,35,25,14
+TC-03,Compact Projector (Over EUR 200 Duty),780,10,1800,1800,30,25,15,12
+SKU-04,Silicone Kitchen Mat (Healthy Small),18,3,89,220,22,15,3,13
+SKU-05,Memory Foam Neck Pillow (Volumetric!),42,4,189,2100,40,34,28,14
+SKU-06,USB Heated Gloves (Borderline Cliff),48,3,129,380,24,14,6,15
+SKU-07,Stainless Pet Bowl Set,36,4,118,460,21,21,8,12
+SKU-08,Foldable Laundry Basket (Volumetric!),54,5,215,2050,48,36,26,14
+SKU-09,Car Trunk LED Strip,22,3,79,180,18,12,4,15
+SKU-10,Cordless Pressure Washer (Premium),195,8,590,1950,36,28,16,13
+SKU-11,Robot Vacuum Dock (Over EUR 200 Duty),860,12,2190,3900,38,34,22,12
+SKU-12,Thermal Flask 1.2L (Winner),32,3,165,620,30,10,10,12

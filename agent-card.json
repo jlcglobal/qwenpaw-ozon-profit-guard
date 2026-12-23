@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "jlc-ozon-profit-guard-agent",
+  "name": "Ozon Profit Guard（俄语跨境 2027 税改与压箱仲裁顾问）",
+  "version": "2.1.0",
+  "author": "JLC GLOBAL",
+  "license": "MIT",
+  "description": "面向俄罗斯跨境卖家（OZON / Wildberries）的零依赖多步决策 Agent：精确核算 OGL 6 档运费与体积重抛货、2027 22% 增值税含税保本底价、200 欧元关税门槛、25 款脱敏真实案例、MOQ 50/200/500 压箱报价仲裁与 ≤9.5% 护绿标阶梯涨价方案。",
+  "tags": ["cross-border", "ozon", "vat-2027", "pricing", "ecommerce", "zero-dependency"],
+  "instructions_file": "AGENTS.md",
+  "skill_file": "SKILL.md",
+  "plugin_manifest": "plugin.json",
+  "sample_data": "data/sample_store_12_skus.csv",
+  "real_case_data": "data/real_store_case.json",
+  "tools": [
+    "jlc_calc_ogl_profit",
+    "jlc_price_hike_plan",
+    "jlc_audit_sku_batch",
+    "jlc_crossborder_rules",
+    "jlc_optimize_and_stress_test",
+    "jlc_quote_flatpack_repack",
+    "jlc_real_store_case"
+  ],
+  "reproducible_test_command": "python -m unittest discover -s tests -p \"test_*.py\" -v",
+  "ecosystem_repo": "https://github.com/jlcglobal/jlc-global-ozon-auto-listing"
+}
