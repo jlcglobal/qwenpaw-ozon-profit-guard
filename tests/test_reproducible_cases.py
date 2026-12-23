@@ -29,13 +29,17 @@ from ozon_guard_tools import (  # noqa: E402
 
 
 class _DummyContext:
-    """Stands in for qwenpaw.plugins.PluginContext: collects ToolSpec objects."""
+    """Stands in for qwenpaw.plugins.PluginContext: collects ToolSpec & PawApp objects."""
 
     def __init__(self) -> None:
         self.tools: dict = {}
+        self.apps: list = []
 
     def register_tool(self, spec) -> None:
         self.tools[spec.name] = spec
+
+    def register_app(self, app) -> None:
+        self.apps.append(app)
 
 
 class TestReproducibleCases(unittest.TestCase):
@@ -58,6 +62,10 @@ class TestReproducibleCases(unittest.TestCase):
         for spec in ctx.tools.values():
             self.assertEqual(spec.tool_type, "network")
             self.assertEqual(spec.input_schema["type"], "object")
+        self.assertEqual(len(ctx.apps), 1)
+        self.assertEqual(ctx.apps[0].app_id, "jlc-ozon-profit-guard")
+        route_paths = {r[0] for r in ctx.apps[0]._routes}
+        self.assertTrue({"/", "/health", "/api/calc", "/api/case", "/api/rules"}.issubset(route_paths))
 
     def test_real_store_case_deidentified(self) -> None:
         case = json.loads(jlc_real_store_case(top=25))
