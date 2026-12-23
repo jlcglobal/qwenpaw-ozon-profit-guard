@@ -65,7 +65,7 @@ class TestReproducibleCases(unittest.TestCase):
         self.assertEqual(len(ctx.apps), 1)
         self.assertEqual(ctx.apps[0].app_id, "jlc-ozon-profit-guard")
         route_paths = {r[0] for r in ctx.apps[0]._routes}
-        self.assertTrue({"/", "/health", "/api/calc", "/api/case", "/api/rules"}.issubset(route_paths))
+        self.assertTrue({"/", "/health", "/api/calc", "/api/batch", "/api/case", "/api/rules"}.issubset(route_paths))
 
     def test_real_store_case_deidentified(self) -> None:
         case = json.loads(jlc_real_store_case(top=25))

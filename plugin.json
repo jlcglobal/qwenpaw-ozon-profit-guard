@@ -1,7 +1,7 @@
 {
   "id": "jlc-ozon-profit-guard",
-  "name": "Ozon Profit Guard v2.2 (俄语跨境 2027 税改与压箱看板)",
-  "version": "2.2.0",
+  "name": "Ozon Profit Guard v2.2.1 (俄语跨境 2027 税改与压箱看板)",
+  "version": "2.2.1",
   "type": "app",
   "description": "Interactive Swiss-editorial dashboard + 7 zero-dependency deterministic tools for Russian cross-border e-commerce (OZON / WB) 2027 22% VAT, OGL volumetric freight cliffs, box-trim optimization, demo carton MOQ quotes, and green-badge ramp planning.",
   "description_i18n": {

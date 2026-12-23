@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "jlc-ozon-profit-guard-agent",
   "name": "Ozon Profit Guard（俄语跨境 2027 税改与压箱看板）",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": "博乐叔叔 (JLC GLOBAL)",
   "license": "MIT",
   "description": "面向俄罗斯跨境卖家（OZON / Wildberries）的零依赖多步决策 Agent：精确核算 OGL 6 档运费与体积重抛货、2027 22% 增值税含税保本底价、200 欧元关税门槛、25 款脱敏真实案例、MOQ 50/200/500 压箱报价仲裁与 ≤9.5% 护绿标阶梯涨价方案。",

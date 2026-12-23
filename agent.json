@@ -1,8 +1,8 @@
 {
   "id": "jlc-ozon-profit-guard-agent",
-  "name": "Ozon Profit Guard v2.2",
+  "name": "Ozon Profit Guard v2.2.1",
   "display_name": "Ozon Profit Guard（俄语跨境 2027 税改与压箱看板）",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "framework": "qwenpaw",
   "license": "MIT",
   "author": "博乐叔叔 (JLC GLOBAL)",

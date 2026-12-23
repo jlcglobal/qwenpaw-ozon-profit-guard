@@ -1,20 +1,20 @@
-# Ozon Profit Guard v2.2：带可视化看板的 QwenPaw App 插件
+# Ozon Profit Guard v2.2.1：带可视化看板的 QwenPaw App 插件
 
 > **一句话听懂（非跨境人 5 秒版）**：这跟「寄一个又大又轻的快递箱被按体积多收运费，加上平台新税按到手价倒扣（`22/122`≈18%），不是按进价加 22%」是一个道理。普通聊天 AI 口算十次错九次，还容易劝卖家一把涨价近三成把链接搞掉绿标。
 
-**v2.2.0 升级为 QwenPaw App 插件**：自带 **零依赖瑞士金融风离线交互看板**（打开就能拖滑块看亏转盈）+ **7 个本地确定性 Python 工具**。模型只负责听懂人话和组织回答，所有金额全由本地代码算出来——**零外网、零密钥、零店铺账号、零写操作**。
+**v2.2.1 升级为完整交互 QwenPaw App 插件**：自带 **零依赖瑞士金融风离线交互看板**（拖滑块看亏转盈、成本拆解条、普通 AI 对比卡、3×3 穿仓矩阵、本地 CSV 批量体检与报告导出）+ **7 个本地确定性 Python 工具**。模型只负责听懂人话和组织回答，所有金额全由本地代码算出来——**零外网、零密钥、零店铺账号、零写操作**。
 
 ## 实机截图
 
 ### 1. 拖一下箱子高度滑块，零涨价从亏 `¥-10.10` 翻回赚 `¥7.63`
-![压箱前亏损](docs/images/01a-tc02-loss.png)
-![压箱后盈利](docs/images/01-dashboard-box-trim.png)
+![压箱前亏损](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/01a-tc02-loss.png)
+![压箱后盈利](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/01-dashboard-box-trim.png)
 
 ### 2. 25 款脱敏真实店铺商品体检（点击任意一行载入上方计算器）
-![25款真实店铺体检](docs/images/02-real-store-25-skus.png)
+![25款真实店铺体检](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/02-real-store-25-skus.png)
 
 ### 3. 独立纸箱厂对端跨站同意卡演示（网页版）
-![跨站同意卡实测](docs/images/03-redblue-cross-site.png)
+![跨站同意卡实测](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/03-redblue-cross-site.png)
 
 ## 真实店铺案例（已脱敏）
 

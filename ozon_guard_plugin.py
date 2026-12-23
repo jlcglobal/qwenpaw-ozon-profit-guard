@@ -166,7 +166,7 @@ def create_app(tools: Any) -> PawApp:
 
     @app.route("/health")
     async def health(_context, _request: HttpRequest):
-        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.2.0", "network": False})
+        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.2.1", "network": False})
 
     @app.route("/")
     @app.route("/index.html")
@@ -197,6 +197,27 @@ def create_app(tools: Any) -> PawApp:
                 raise ValueError("JSON body must be an object")
             bundle = _build_calc_bundle(tools, payload)
             return HttpResponse(bundle, headers={"X-Content-Type-Options": "nosniff"})
+        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            return HttpResponse({"error": str(exc)}, status=422, headers={"X-Content-Type-Options": "nosniff"})
+
+    @app.route("/api/batch", methods=("POST",), max_body_bytes=256 * 1024)
+    async def batch(_context, request: HttpRequest):
+        try:
+            payload = request.json()
+            if not isinstance(payload, dict) or not isinstance(payload.get("skus"), list):
+                raise ValueError("JSON body must contain a 'skus' array")
+            fx = float(payload.get("fx_rub_per_cny", 12.32))
+            vat = float(payload.get("vat_2027_pct", 22.0))
+            eur = float(payload.get("eur_to_cny", 7.85))
+            result = json.loads(
+                tools.jlc_audit_sku_batch(
+                    skus_json=json.dumps(payload["skus"], ensure_ascii=False),
+                    fx_rub_per_cny=fx,
+                    vat_2027_pct=vat,
+                    eur_to_cny=eur,
+                ),
+            )
+            return HttpResponse(result, headers={"X-Content-Type-Options": "nosniff"})
         except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             return HttpResponse({"error": str(exc)}, status=422, headers={"X-Content-Type-Options": "nosniff"})
 
