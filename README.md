@@ -1,8 +1,8 @@
-# Ozon Profit Guard v2.3
+# Ozon Profit Guard v2.3.1
 
 **拖动箱高滑块，1 秒看清 22% 新税下亏钱货怎么零涨价翻回赚钱。**
 
-瑞士金融编辑风极简 **QwenPaw App 插件**（零外网 · 零密钥 · 零写操作）：内置低噪声交互看板 + 7 个本地确定性 Python 工具。
+JLCPro 同款「宣纸 · 墨砚 · 朱砂印」配色 + `Georgia` `tnum`/`lnum` 等宽衬线数字极简 **QwenPaw App 插件**（零外网 · 零密钥 · 零写操作）：内置 `①→②→③` 引导低噪声交互看板 + 7 个本地确定性 Python 工具。
 
 ![压箱前亏损](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/01a-tc02-loss.png)
 ![压箱后盈利](https://raw.githubusercontent.com/jlcglobal/qwenpaw-ozon-profit-guard/main/docs/images/01-dashboard-box-trim.png)
