@@ -278,10 +278,10 @@
 <header class="masthead">
   <div class="masthead-left">
     <h1>Ozon Profit Guard</h1>
-    <span class="pill" id="vat-pill"><span class="dot"></span><span data-zh="22% 新税试算" data-en="22% VAT">22% 新税试算</span></span>
+    <span class="pill" id="vat-pill"><span class="dot"></span><span data-zh="2027 年 22% 税率" data-en="22% VAT">2027 年 22% 税率</span></span>
   </div>
   <div class="masthead-right">
-    <span data-zh="博乐叔叔 · 本地算账不靠猜" data-en="Local Python · Zero Guesswork">博乐叔叔 · 本地算账不靠猜</span>
+    <span data-zh="本地计算 · 博乐叔叔" data-en="Local Python · Zero Guesswork">本地计算 · 博乐叔叔</span>
     <button type="button" class="lang-btn" id="btn-lang">EN / 中文</button>
   </div>
 </header>
@@ -290,21 +290,21 @@
   <div class="guide" id="guide-line">
     <span><b>1</b><span data-zh="选个商品" data-en="Pick an item">选个商品</span></span>
     <span class="arr">→</span>
-    <span><b>2</b><span data-zh="往左拖滑块压矮箱子" data-en="Drag slider to shrink box">往左拖滑块压矮箱子</span></span>
+    <span><b>2</b><span data-zh="拖动滑块调低箱高" data-en="Drag slider to shrink box">拖动滑块调低箱高</span></span>
     <span class="arr">→</span>
-    <span><b>3</b><span data-zh="看右边框从亏变赚" data-en="Watch loss flip to profit">看右边框从亏变赚</span></span>
+    <span><b>3</b><span data-zh="看右侧盈亏变化" data-en="Watch loss flip to profit">看右侧盈亏变化</span></span>
   </div>
 
   <div class="tabs" role="tablist">
-    <button type="button" class="tab active" data-preset="tc02" data-zh="露营灯（大箱亏钱例）" data-en="Lantern (Volumetric)">露营灯（大箱亏钱例）</button>
-    <button type="button" class="tab" data-preset="tc01" data-zh="轻量小件" data-en="Light Parcel">轻量小件</button>
-    <button type="button" class="tab" data-preset="tc03" data-zh="高价件（超 €200）" data-en="High Ticket (>€200)">高价件（超 €200）</button>
+    <button type="button" class="tab active" data-preset="tc02" data-zh="露营灯（按体积计费）" data-en="Lantern (Volumetric)">露营灯（按体积计费）</button>
+    <button type="button" class="tab" data-preset="tc01" data-zh="车载收纳盒（小件）" data-en="Light Parcel">车载收纳盒（小件）</button>
+    <button type="button" class="tab" data-preset="tc03" data-zh="投影仪（超 €200）" data-en="High Ticket (>€200)">投影仪（超 €200）</button>
     <span class="tab-tag" id="lbl-sku">TC-02</span>
   </div>
 
   <section class="hero">
     <div class="ctrl-card">
-      <div class="ctrl-kicker" data-zh="外箱高度（越矮越省体积运费）" data-en="Box height (lower cuts freight)">外箱高度（越矮越省体积运费）</div>
+      <div class="ctrl-kicker" data-zh="外箱高度" data-en="Box height (lower cuts freight)">外箱高度</div>
       <div class="height-row">
         <div><span class="height-num num" id="lbl-height">25.0</span><span class="height-unit">cm</span></div>
         <span style="font-size:12px;color:var(--ink-3);" id="lbl-vol-chip"></span>
@@ -318,7 +318,7 @@
       <div class="err" id="err-box"></div>
 
       <details class="drawer">
-        <summary><span data-zh="自己改价格和尺寸" data-en="Edit price & dimensions">自己改价格和尺寸</span><span>▾</span></summary>
+        <summary><span data-zh="修改成本和尺寸" data-en="Edit price & dimensions">修改成本和尺寸</span><span>▾</span></summary>
         <div class="fields">
           <label><span data-zh="进价 ¥" data-en="Cost ¥">进价 ¥</span><input type="number" id="in-purchase" step="0.5" min="0" value="65"></label>
           <label><span data-zh="国内 ¥" data-en="Domestic ¥">国内 ¥</span><input type="number" id="in-domestic" step="0.5" min="0" value="5"></label>
@@ -334,26 +334,26 @@
 
     <div class="verdict-card is-loss" id="verdict-card">
       <div class="verdict-top">
-        <span data-zh="2027 新税后每卖 1 件" data-en="2027 net profit per unit">2027 新税后每卖 1 件</span>
-        <span id="lbl-tier">大件·按体积算运费</span>
+        <span data-zh="加收 22% 税后单件净利" data-en="2027 net profit per unit">加收 22% 税后单件净利</span>
+        <span id="lbl-tier">大件，按体积重计费</span>
       </div>
       <div class="verdict-num num" id="kpi-2027">¥-10.10</div>
-      <div class="verdict-sub num" id="kpi-sub">2026 年赚 ¥33.18 → 到手价倒扣新税 ¥43.28</div>
+      <div class="verdict-sub num" id="kpi-sub">2026 年 ¥33.18 · 扣税 ¥43.28（含税售价 22/122）</div>
 
       <div class="bar is-grow" id="cost-bar"></div>
       <div class="bar-meta num" id="bar-meta"></div>
 
       <div class="micro-row">
         <div>
-          <div class="micro-lbl" data-zh="保本要卖" data-en="Breakeven">保本要卖</div>
+          <div class="micro-lbl" data-zh="保本价" data-en="Breakeven">保本价</div>
           <div class="micro-val num" id="kpi-be">¥255.81</div>
         </div>
         <div>
-          <div class="micro-lbl" data-zh="不压箱需涨" data-en="Hike if no trim">不压箱需涨</div>
+          <div class="micro-lbl" data-zh="不换箱需涨" data-en="Hike if no trim">不换箱需涨</div>
           <div class="micro-val num" id="kpi-hike">+28.23% · 3轮</div>
         </div>
         <div>
-          <div class="micro-lbl" data-zh="最多省运费" data-en="Max freight saved">最多省运费</div>
+          <div class="micro-lbl" data-zh="压箱可省" data-en="Max freight saved">压箱可省</div>
           <div class="micro-val num" id="kpi-save">¥17.73</div>
         </div>
       </div>
@@ -362,19 +362,19 @@
 
   <section class="lower">
     <div class="tabs" role="tablist" style="margin-bottom:18px;">
-      <button type="button" class="tab active" data-view="compare" data-zh="为什么不直接问 AI" data-en="Why not chatbots?">为什么不直接问 AI</button>
-      <button type="button" class="tab" data-view="case25" data-zh="25 款真实店测算" data-en="25 Real SKUs">25 款真实店测算</button>
-      <button type="button" class="tab" data-view="csv" data-zh="传自己的表" data-en="Upload CSV">传自己的表</button>
+      <button type="button" class="tab active" data-view="compare" data-zh="跟直接问 AI 差在哪" data-en="Why not chatbots?">跟直接问 AI 差在哪</button>
+      <button type="button" class="tab" data-view="case25" data-zh="25 款在售实测" data-en="25 Real SKUs">25 款在售实测</button>
+      <button type="button" class="tab" data-view="csv" data-zh="导入 CSV" data-en="Upload CSV">导入 CSV</button>
     </div>
 
     <div id="view-compare" class="sub-card">
       <div class="clean-grid">
         <table>
-          <thead><tr><th data-zh="哪里容易算错" data-en="Common trap">哪里容易算错</th><th data-zh="直接问 AI" data-en="Chatbot">直接问 AI</th><th class="r" data-zh="这里用代码算" data-en="Code">这里用代码算</th></tr></thead>
+          <thead><tr><th data-zh="容易出错的地方" data-en="Common trap">容易出错的地方</th><th data-zh="直接问 AI" data-en="Chatbot">直接问 AI</th><th class="r" data-zh="本工具计算" data-en="Code">本工具计算</th></tr></thead>
           <tbody id="cmp-body"></tbody>
         </table>
         <table>
-          <thead><tr><th data-zh="定制箱起订量*" data-en="Demo MOQ*">定制箱起订量*</th><th class="r" data-zh="新箱摊销成本" data-en="Box cost">新箱摊销成本</th><th class="r" data-zh="每件净省" data-en="Net saved">每件净省</th></tr></thead>
+          <thead><tr><th data-zh="纸箱起订量（演示价）" data-en="Demo MOQ*">纸箱起订量（演示价）</th><th class="r" data-zh="单件纸箱成本" data-en="Box cost">单件纸箱成本</th><th class="r" data-zh="单件净省" data-en="Net saved">单件净省</th></tr></thead>
           <tbody id="moq-body"></tbody>
         </table>
       </div>
@@ -402,15 +402,15 @@
     <div id="view-csv" class="sub-card" hidden>
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
         <input id="csv-input" type="file" accept=".csv,text/csv">
-        <span style="font-size:12px;color:var(--ink-3);" data-zh="只在你电脑本地算（最多 500 行，不上传外网）" data-en="Runs locally · max 500 rows">只在你电脑本地算（最多 500 行，不上传外网）</span>
+        <span style="font-size:12px;color:var(--ink-3);" data-zh="本地计算，不上传数据（最多 500 行）" data-en="Runs locally · max 500 rows">本地计算，不上传数据（最多 500 行）</span>
       </div>
       <div id="csv-out"></div>
     </div>
   </section>
 
   <footer>
-    <span data-zh="* 起订量纸箱价格为演示数据（非真实下单，仅参考换箱贵过省的运费就不划算）· 25 款为脱敏自有店铺快照" data-en="* Demo carton rates (not real orders) · 25 de-identified store SKUs">* 起订量纸箱价格为演示数据（非真实下单，仅参考换箱贵过省的运费就不划算）· 25 款为脱敏自有店铺快照</span>
-    <span class="mono">v2.3.1</span>
+    <span data-zh="* 纸箱起订量报价为演示数据，仅作对比参考，不产生真实下单。25 款商品为自有店铺脱敏数据（国内贴标按 ¥0 计，不含广告费）。" data-en="* Demo carton rates (not real orders) · 25 de-identified store SKUs">* 纸箱起订量报价为演示数据，仅作对比参考，不产生真实下单。25 款商品为自有店铺脱敏数据（国内贴标按 ¥0 计，不含广告费）。</span>
+    <span class="mono">v2.3.2</span>
   </footer>
 </main>
 
@@ -506,11 +506,11 @@
 
     const tierRaw = pr.ogl.tier || "";
     const tierPlain = lang === "zh"
-      ? (tierRaw.includes("计抛重") ? "大件 · 按体积算运费" : tierRaw.includes("轻小") ? "轻小件 · 按实重" : "按实重计费")
+      ? (tierRaw.includes("计抛重") ? "大件，按体积重计费" : tierRaw.includes("轻小") ? "轻小件，按实重计费" : "按实重计费")
       : (tierRaw.split("（")[0] || "OVER");
     $("lbl-tier").textContent = tierPlain;
     $("kpi-sub").textContent = lang === "zh"
-      ? `2026 年 ${money(p26)} → 到手价倒扣新税 ${money(vat)}`
+      ? `2026 年 ${money(p26)} · 扣税 ${money(vat)}（含税售价 22/122）`
       : `2026 ${money(p26)} → inclusive VAT ${money(vat)}`;
     $("kpi-be").textContent = money(pr.vat_2027.breakeven_2027_cny);
     $("kpi-hike").textContent = hike.rounds_needed ? (lang === "zh" ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : `+${hike.total_hike_pct}% · ${hike.rounds_needed}r`) : "—";
@@ -518,8 +518,8 @@
 
     const extraKg = ((pr.ogl.vol_g - p.weight_g) / 1000).toFixed(1);
     const volChip = pr.ogl.volumetric_triggered
-      ? (lang === "zh" ? `多按体积算了 ${extraKg} kg` : `DIM +${extraKg} kg`)
-      : (lang === "zh" ? "没被多算体积重" : "Actual weight");
+      ? (lang === "zh" ? `按体积多算 ${extraKg} kg` : `DIM +${extraKg} kg`)
+      : (lang === "zh" ? "按实重计费" : "Actual weight");
     $("lbl-vol-chip").textContent = volChip;
 
     const slider = $("in-height");
@@ -532,12 +532,12 @@
       $("tick-lbl").style.left = `${pct}%`;
       $("tick-lbl").textContent = `${targetH} cm`;
       $("tick-lbl").style.opacity = "1";
-      $("trim-slot").innerHTML = `<button type="button" class="trim-cta" id="btn-trim">${lang === "zh" ? `一键压到 ${targetH} cm · 省 ${money(trim.freight_saved_cny)} →` : `Trim to ${targetH} cm · save ${money(trim.freight_saved_cny)} →`}</button>`;
+      $("trim-slot").innerHTML = `<button type="button" class="trim-cta" id="btn-trim">${lang === "zh" ? `压到 ${targetH} cm，省 ${money(trim.freight_saved_cny)} →` : `Trim to ${targetH} cm · save ${money(trim.freight_saved_cny)} →`}</button>`;
       $("btn-trim").onclick = () => { slider.value = targetH; recalc(); };
     } else {
       $("tick-mark").style.opacity = "0";
       $("tick-lbl").style.opacity = "0";
-      $("trim-slot").innerHTML = `<div class="trim-ok">● ${lang === "zh" ? "已到实重档，没有多余体积费" : "No extra volumetric fee"}</div>`;
+      $("trim-slot").innerHTML = `<div class="trim-ok">● ${lang === "zh" ? "已按实重计费，没有额外体积费" : "No extra volumetric fee"}</div>`;
     }
 
     const c = pr.costs_2026_cny;
@@ -550,18 +550,18 @@
       [p27 >= 0 ? "#456136" : "#8a3f3f", Math.abs(p27)],
     ];
     $("cost-bar").innerHTML = segs.map(([col, v]) => `<div class="seg" style="width:${(v / scale * 100).toFixed(2)}%;background:${col}"></div>`).join("");
-    $("bar-meta").innerHTML = `<span>${lang === "zh" ? "货" : "Cost"} ${money(c.purchase + c.domestic)} · ${lang === "zh" ? "运费" : "Freight"} ${money(c.freight)}</span><span>${lang === "zh" ? "佣金+新税" : "Fees+VAT"} ${money(fees + vat)}</span>`;
+    $("bar-meta").innerHTML = `<span>${lang === "zh" ? "货款" : "Cost"} ${money(c.purchase + c.domestic)} · ${lang === "zh" ? "运费" : "Freight"} ${money(c.freight)}</span><span>${lang === "zh" ? "佣金与税" : "Fees+VAT"} ${money(fees + vat)}</span>`;
 
     const naiveVat = (c.purchase + c.domestic) * (p.vat_2027_pct / 100);
     $("cmp-body").innerHTML = [
-      [lang === "zh" ? "新税怎么算" : "Tax formula", `<span class="tag tag-loss num">${money(naiveVat)}</span>`, `<span class="tag tag-safe num">${money(vat)}</span>`],
-      [lang === "zh" ? "体积重运费" : "Volume fee", `<span class="tag tag-loss">${lang === "zh" ? "常漏算" : "Missed"}</span>`, pr.ogl.volumetric_triggered ? `<span class="tag tag-warn num">+${extraKg} kg</span>` : `<span class="tag tag-safe">${lang === "zh" ? "无" : "OK"}</span>`],
-      [lang === "zh" ? "怎么涨价" : "Price hike", `<span class="tag tag-loss">${lang === "zh" ? "一把涨丢流量" : "1-shot"}</span>`, `<span class="tag tag-safe num">${hike.rounds_needed || 0}${lang === "zh" ? " 轮慢慢涨" : "r safe"}</span>`],
+      [lang === "zh" ? "税额口径" : "Tax formula", `<span class="tag tag-loss num">${money(naiveVat)}</span>`, `<span class="tag tag-safe num">${money(vat)}</span>`],
+      [lang === "zh" ? "体积重运费" : "Volume fee", `<span class="tag tag-loss">${lang === "zh" ? "经常漏算" : "Missed"}</span>`, pr.ogl.volumetric_triggered ? `<span class="tag tag-warn num">+${extraKg} kg</span>` : `<span class="tag tag-safe">${lang === "zh" ? "无" : "OK"}</span>`],
+      [lang === "zh" ? "调价方式" : "Price hike", `<span class="tag tag-loss">${lang === "zh" ? "一次涨价易掉权重" : "1-shot"}</span>`, `<span class="tag tag-safe num">${lang === "zh" ? `分 ${hike.rounds_needed || 0} 轮调` : `${hike.rounds_needed || 0}r safe`}</span>`],
     ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${r[2]}</td></tr>`).join("");
 
     $("moq-body").innerHTML = quote.quotes?.length
-      ? quote.quotes.map(q => `<tr><td class="num"><b>${q.moq}</b>${lang === "zh" ? " 个" : ""}${q.recommended ? ` <span class="tag tag-safe">${lang === "zh" ? "参考" : "BEST"}</span>` : ""}</td><td class="r num">${money(q.effective_repack_cost_cny)}</td><td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--ok)" : "var(--err)"};font-weight:700;">${money(q.net_gain_per_unit_cny)}</td></tr>`).join("")
-      : `<tr><td colspan="3" style="color:var(--ink-3);">${lang === "zh" ? "当前不用换箱" : "No repack needed"}</td></tr>`;
+      ? quote.quotes.map(q => `<tr><td class="num"><b>${q.moq}</b>${lang === "zh" ? " 个" : ""}${q.recommended ? ` <span class="tag tag-safe">${lang === "zh" ? "推荐" : "BEST"}</span>` : ""}</td><td class="r num">${money(q.effective_repack_cost_cny)}</td><td class="r num" style="color:${q.net_gain_per_unit_cny >= 0 ? "var(--ok)" : "var(--err)"};font-weight:700;">${money(q.net_gain_per_unit_cny)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="color:var(--ink-3);">${lang === "zh" ? "当前无需换箱" : "No repack needed"}</td></tr>`;
   }
 
   async function loadCase() {
@@ -574,12 +574,12 @@
   function renderCase() {
     if (!realData) return;
     const s = realData.summary;
-    $("case-strip").innerHTML = `<span><strong class="num">${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}</strong>${lang === "zh" ? "平均利润" : "avg"}</span><span><strong class="num">${s.flip_to_loss}</strong>${lang === "zh" ? "款从赚变亏" : "flip"}</span><span><strong class="num">${s.already_loss_2026}</strong>${lang === "zh" ? "款原本就亏" : "loss"}</span>`;
+    $("case-strip").innerHTML = `<span><strong class="num">${money(s.avg_profit_2026)} → ${money(s.avg_profit_2027_no_hike)}</strong>${lang === "zh" ? "平均单件净利" : "avg"}</span><span><strong class="num">${s.flip_to_loss}</strong>${lang === "zh" ? "款由赚转亏" : "flip"}</span><span><strong class="num">${s.already_loss_2026}</strong>${lang === "zh" ? "款原本亏损" : "loss"}</span>`;
     const sorted = [...realData.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny);
     $("case-body").innerHTML = sorted.map((it, i) => {
       const flip = it.profit_2026_cny >= 0 && it.profit_2027_no_hike_cny < 0;
       const loss = it.profit_2027_no_hike_cny < 0;
-      const tag = flip ? `<span class="tag tag-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>` : loss ? `<span class="tag tag-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>` : it.volumetric_flag ? `<span class="tag tag-warn">${lang === "zh" ? "抛重" : "DIM"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "赚" : "OK"}</span>`;
+      const tag = flip ? `<span class="tag tag-loss">${lang === "zh" ? "转亏" : "FLIP"}</span>` : loss ? `<span class="tag tag-loss">${lang === "zh" ? "原亏" : "LOSS"}</span>` : it.volumetric_flag ? `<span class="tag tag-warn">${lang === "zh" ? "计抛" : "DIM"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "盈利" : "OK"}</span>`;
       return `<tr class="row-click" data-i="${i}"><td class="mono">${esc(it.id)}</td><td>${esc(lang === "zh" ? it.label_cn : it.label_en)}</td><td class="r num">${money(it.profit_2026_cny)}</td><td class="r num" style="color:${loss ? "var(--err)" : "var(--ok)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td><td class="r num">+${esc(it.required_hike_pct)}%</td><td>${tag}</td></tr>`;
     }).join("");
     $("case-body").querySelectorAll("tr").forEach(tr => {

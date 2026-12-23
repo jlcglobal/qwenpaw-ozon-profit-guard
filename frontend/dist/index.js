@@ -1,4 +1,4 @@
-// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.1
+// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.2
 // Aligned with JLCPro theme-tokens.css: 宣纸 · 墨砚 · 朱砂印 + Georgia tnum/lnum serif numbers.
 const host = globalThis.window?.QwenPaw;
 if (!host) throw new Error("QwenPaw host is unavailable");
@@ -90,51 +90,51 @@ function OzonProfitGuardApp() {
     h("div", { className: "opg-top" },
       h("div", { style: { display: "flex", alignItems: "center", gap: 12 } },
         h("h1", null, "Ozon Profit Guard"),
-        h("span", { className: "opg-pill" }, zh ? "22% 新税试算" : "22% VAT"),
+        h("span", { className: "opg-pill" }, zh ? "2027 年 22% 税率" : "22% VAT"),
       ),
-      h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? "博乐叔叔 · 本地算账" : "v2.3.1"),
+      h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? "本地计算 · 博乐叔叔" : "v2.3.2"),
     ),
     h("div", { className: "opg-wrap" },
-      h("div", { className: "opg-guide" }, zh ? "① 选个商品 → ② 往左拖滑块压矮箱子 → ③ 看右边框从亏变赚" : "① Pick item → ② Drag slider → ③ Loss flips to profit"),
+      h("div", { className: "opg-guide" }, zh ? "① 选个商品 → ② 拖动滑块调低箱高 → ③ 看右侧盈亏变化" : "① Pick item → ② Drag slider → ③ Loss flips to profit"),
       h("div", { className: "opg-tabs" },
-        [["tc02", zh ? "露营灯（大箱亏钱例）" : "Lantern"], ["tc01", zh ? "轻量小件" : "Light"], ["tc03", zh ? "高价件（超 €200）" : "Over €200"]].map(([id, lbl]) =>
+        [["tc02", zh ? "露营灯（按体积计费）" : "Lantern"], ["tc01", zh ? "车载收纳盒（小件）" : "Light"], ["tc03", zh ? "投影仪（超 €200）" : "Over €200"]].map(([id, lbl]) =>
           h("button", { key: id, className: `opg-tab${inputs.sku === PRESETS[id].sku ? " active" : ""}`, onClick: () => setInputs(PRESETS[id]) }, lbl),
         ),
       ),
       h("div", { className: "opg-hero" },
         h("div", { className: "opg-card" },
-          h("div", { style: { fontSize: 12, color: "#67625b", marginBottom: 10 } }, zh ? "外箱高度（越矮越省体积运费）" : "Box height"),
+          h("div", { style: { fontSize: 12, color: "#67625b", marginBottom: 10 } }, zh ? "外箱高度" : "Box height"),
           h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 } },
             h("div", null, h("span", { className: "opg-num", style: { fontSize: 44, fontWeight: 700 } }, Number(inputs.height_cm).toFixed(1)), h("span", { style: { marginLeft: 4, color: "#67625b" } }, "cm")),
-            p && h("span", { style: { fontSize: 12, color: "#67625b" } }, p.ogl.volumetric_triggered ? (zh ? `多按体积算了 ${extraKg} kg` : `DIM +${extraKg} kg`) : (zh ? "没被多算体积重" : "Actual wt")),
+            p && h("span", { style: { fontSize: 12, color: "#67625b" } }, p.ogl.volumetric_triggered ? (zh ? `按体积多算 ${extraKg} kg` : `DIM +${extraKg} kg`) : (zh ? "按实重计费" : "Actual wt")),
           ),
           h("input", { type: "range", min: 8, max: Math.max(40, Math.ceil(inputs.height_cm + 8)), step: 0.1, value: inputs.height_cm, onChange: (e) => upd("height_cm", e.target.value), style: { width: "100%", accentColor: "#c2412a" } }),
           trim
-            ? h("button", { className: "opg-btn", onClick: () => upd("height_cm", trim.target_height_cm) }, zh ? `一键压到 ${trim.target_height_cm} cm · 省 ${fmt(trim.freight_saved_cny)} →` : `Trim to ${trim.target_height_cm} cm →`)
-            : h("div", { style: { marginTop: 22, fontSize: 12.5, fontWeight: 600, color: "#456136" } }, zh ? "● 已到实重档，没有多余体积费" : "● No extra volumetric fee"),
+            ? h("button", { className: "opg-btn", onClick: () => upd("height_cm", trim.target_height_cm) }, zh ? `压到 ${trim.target_height_cm} cm，省 ${fmt(trim.freight_saved_cny)} →` : `Trim to ${trim.target_height_cm} cm →`)
+            : h("div", { style: { marginTop: 22, fontSize: 12.5, fontWeight: 600, color: "#456136" } }, zh ? "● 已按实重计费，没有额外体积费" : "● No extra volumetric fee"),
         ),
         p && h("div", { className: `opg-verdict ${p27 < 0 ? "is-loss" : "is-safe"}` },
           h("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, color: "#5f5b55" } },
-            h("span", null, zh ? "2027 新税后每卖 1 件" : "2027 net / unit"),
-            h("span", null, p.ogl.volumetric_triggered ? (zh ? "大件 · 按体积算运费" : "Volumetric") : (zh ? "按实重计费" : "Actual wt")),
+            h("span", null, zh ? "加收 22% 税后单件净利" : "2027 net / unit"),
+            h("span", null, p.ogl.volumetric_triggered ? (zh ? "大件，按体积重计费" : "Volumetric") : (zh ? "按实重计费" : "Actual wt")),
           ),
           h("div", { className: "opg-vnum opg-num" }, fmt(p27)),
-          h("div", { className: "opg-num", style: { fontSize: 13, color: "#5f5b55" } }, `2026 ${fmt(p.profit_2026_cny)} → ${zh ? "到手价倒扣新税" : "VAT"} ${fmt(vat)}`),
+          h("div", { className: "opg-num", style: { fontSize: 13, color: "#5f5b55" } }, zh ? `2026 年 ${fmt(p.profit_2026_cny)} · 扣税 ${fmt(vat)}（含税售价 22/122）` : `2026 ${fmt(p.profit_2026_cny)} → VAT ${fmt(vat)}`),
           c && h("div", { className: "opg-bar" },
             [["#1f1d1a", c.purchase + c.domestic], ["#7a746c", c.freight], ["#c9c4b9", fees + vat], [p27 >= 0 ? "#456136" : "#8a3f3f", Math.abs(p27)]].map(([col, v], i) =>
               h("div", { key: i, className: "opg-seg", style: { width: `${(v / scale * 100).toFixed(2)}%`, background: col } }),
             ),
           ),
           h("div", { className: "opg-micro" },
-            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "保本要卖" : "Breakeven"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, fmt(p.vat_2027.breakeven_2027_cny))),
-            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "不压箱需涨" : "Hike"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, hike?.rounds_needed ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : "—")),
-            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "最多省运费" : "Saved"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, trim ? fmt(trim.freight_saved_cny) : "¥0.00")),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "保本价" : "Breakeven"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, fmt(p.vat_2027.breakeven_2027_cny))),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "不换箱需涨" : "Hike"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, hike?.rounds_needed ? `+${hike.total_hike_pct}% · ${hike.rounds_needed}轮` : "—")),
+            h("div", null, h("div", { style: { fontSize: 11.5, color: "#67625b" } }, zh ? "压箱可省" : "Saved"), h("div", { className: "opg-num", style: { fontSize: 21, fontWeight: 700 } }, trim ? fmt(trim.freight_saved_cny) : "¥0.00")),
           ),
         ),
       ),
       h("div", { style: { marginTop: 32 } },
         h("div", { className: "opg-tabs", style: { marginBottom: 16 } },
-          [["compare", zh ? "为什么不直接问 AI" : "Why not chatbots?"], ["case25", zh ? "25 款真实店测算" : "25 Real SKUs"]].map(([id, lbl]) =>
+          [["compare", zh ? "跟直接问 AI 差在哪" : "Why not chatbots?"], ["case25", zh ? "25 款在售实测" : "25 Real SKUs"]].map(([id, lbl]) =>
             h("button", { key: id, className: `opg-tab${view === id ? " active" : ""}`, onClick: () => setView(id) }, lbl),
           ),
         ),
@@ -142,15 +142,15 @@ function OzonProfitGuardApp() {
           h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 28 } },
             h("table", { className: "opg-table" },
               h("tbody", null,
-                h("tr", null, h("td", null, zh ? "新税怎么算" : "Tax formula"), h("td", { className: "opg-num", style: { color: "#8a3f3f" } }, fmt((c.purchase + c.domestic) * inputs.vat_2027_pct / 100)), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, fmt(vat))),
-                h("tr", null, h("td", null, zh ? "体积重运费" : "Volume fee"), h("td", { style: { color: "#8a3f3f" } }, zh ? "常漏算" : "Missed"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#7a5615" } }, p.ogl.volumetric_triggered ? `+${extraKg} kg` : "OK")),
-                h("tr", null, h("td", null, zh ? "怎么涨价" : "Hike"), h("td", { style: { color: "#8a3f3f" } }, zh ? "一把涨丢流量" : "1-shot"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, `${hike?.rounds_needed || 0} 轮`)),
+                h("tr", null, h("td", null, zh ? "税额口径" : "Tax formula"), h("td", { className: "opg-num", style: { color: "#8a3f3f" } }, fmt((c.purchase + c.domestic) * inputs.vat_2027_pct / 100)), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, fmt(vat))),
+                h("tr", null, h("td", null, zh ? "体积重运费" : "Volume fee"), h("td", { style: { color: "#8a3f3f" } }, zh ? "经常漏算" : "Missed"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#7a5615" } }, p.ogl.volumetric_triggered ? `+${extraKg} kg` : "OK")),
+                h("tr", null, h("td", null, zh ? "调价方式" : "Hike"), h("td", { style: { color: "#8a3f3f" } }, zh ? "一次涨价易掉权重" : "1-shot"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, zh ? `分 ${hike?.rounds_needed || 0} 轮调` : `${hike?.rounds_needed || 0}r`)),
               ),
             ),
             h("table", { className: "opg-table" },
               h("tbody", null, quote?.quotes?.length
-                ? quote.quotes.map((q) => h("tr", { key: q.moq }, h("td", { className: "opg-num" }, `${q.moq} 个*`), h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(q.effective_repack_cost_cny)), h("td", { className: "opg-num", style: { textAlign: "right", fontWeight: 700, color: q.net_gain_per_unit_cny >= 0 ? "#456136" : "#8a3f3f" } }, fmt(q.net_gain_per_unit_cny))))
-                : h("tr", null, h("td", { colSpan: 3, style: { color: "#67625b" } }, zh ? "当前不用换箱" : "No repack needed")),
+                ? quote.quotes.map((q) => h("tr", { key: q.moq }, h("td", { className: "opg-num" }, `${q.moq} 个（演示）`), h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(q.effective_repack_cost_cny)), h("td", { className: "opg-num", style: { textAlign: "right", fontWeight: 700, color: q.net_gain_per_unit_cny >= 0 ? "#456136" : "#8a3f3f" } }, fmt(q.net_gain_per_unit_cny))))
+                : h("tr", null, h("td", { colSpan: 3, style: { color: "#67625b" } }, zh ? "当前无需换箱" : "No repack needed")),
               ),
             ),
           ),

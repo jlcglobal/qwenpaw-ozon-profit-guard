@@ -337,7 +337,7 @@ def jlc_quote_flatpack_repack(
     width_cm: float = 35.0,
     freight_saved_cny: float = 17.73,
 ) -> str:
-    """包装厂对端 MOQ 50/200/500 扁平纸箱压箱报价仲裁（扣除刀模与纸箱差价后净省金额）。"""
+    """纸箱厂 50/200/500 起订量压箱报价对比（扣除模具和纸箱差价后的单件净省）。"""
     cur_h = _finite_float(current_height_cm, "current_height_cm", lo=0.1, hi=200.0)
     tgt_h = _finite_float(target_height_cm, "target_height_cm", lo=0.1, hi=200.0)
     l_cm = _finite_float(length_cm, "length_cm", lo=0.1, hi=200.0)
