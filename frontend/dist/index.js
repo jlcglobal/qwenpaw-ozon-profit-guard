@@ -1,6 +1,6 @@
-// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.4
+// Zero-build QwenPaw Console frontend entry for Ozon Profit Guard v2.3.5
 // Full parity with app/dashboard.html: presets (TC-01/02/03), editable inputs drawer,
-// live height slider, cost bar, chatbot comparison, demo MOQ quotes, 25 real SKUs, local CSV audit.
+// empty-input & non-JSON guards, quoted CSV parser + per-row table + template download.
 const host = globalThis.window?.QwenPaw;
 if (!host) throw new Error("QwenPaw host is unavailable");
 
@@ -22,6 +22,29 @@ const PRESETS = {
 };
 
 const fmt = (v) => `¥${Number(v || 0).toFixed(2)}`;
+function parseCsvLine(line) {
+  const out = [];
+  let cur = "", inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === "," && !inQuotes) {
+      out.push(cur.trim()); cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+async function parseJsonSafe(r, zh) {
+  const txt = await r.text();
+  try { return JSON.parse(txt); }
+  catch { throw new Error(`HTTP ${r.status}: ${zh ? "服务未返回有效 JSON" : "Non-JSON response from server"}`); }
+}
+
 const CSS = `
 .opg-root{--canvas:#f3f2ee;--surface:#fbfbf9;--raised:#fff;--field:#ebe9e4;--line:rgba(31,29,26,.09);--line-strong:rgba(31,29,26,.16);--ink:#1f1d1a;--ink-2:#5f5b55;--ink-3:#67625b;--primary:#c2412a;--ok:#456136;--ok-bg:#e2ecdc;--warn:#7a5615;--warn-bg:#f5ead3;--err:#8a3f3f;--err-bg:#f5e1df;--ease:cubic-bezier(.22,1,.36,1);background:var(--canvas);color:var(--ink);min-height:100%;font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;padding-bottom:48px}
 .opg-num{font-family:Georgia,"Songti SC","Noto Serif SC","STSong",serif;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","lnum";letter-spacing:-.015em}
@@ -49,6 +72,7 @@ const CSS = `
 .opg-micro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-strong);margin-top:20px;padding-top:14px;gap:10px}
 .opg-btn{background:var(--primary);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:22px;transition:transform 160ms var(--ease)}
 .opg-btn:hover{transform:translateY(-1px)}
+.opg-ghost{background:var(--raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer}
 .opg-drawer{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 .opg-drawer summary{cursor:pointer;font-size:12.5px;color:var(--ink-3);list-style:none;display:flex;justify-content:space-between}
 .opg-drawer summary:hover{color:var(--ink)}
@@ -60,6 +84,7 @@ const CSS = `
 .opg-table th{font-size:12px;color:var(--ink-3)}
 .opg-err{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--err-bg);color:var(--err);font-size:13px}
 .opg-foot{margin-top:28px;font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.opg-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
 @media (prefers-reduced-motion:reduce){.opg-root *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 `;
 
@@ -74,16 +99,22 @@ function OzonProfitGuardApp() {
   const [csvErr, setCsvErr] = useState("");
 
   const runCalc = useCallback(async (next) => {
+    const keys = ["purchase_cny", "domestic_cny", "sale_price_cny", "commission_pct", "weight_g", "vat_2027_pct", "length_cm", "width_cm", "height_cm"];
+    for (const k of keys) {
+      if (next[k] === "" || next[k] === null || next[k] === undefined || !Number.isFinite(Number(next[k]))) return;
+    }
+    const clean = { ...next };
+    for (const k of keys) clean[k] = Number(next[k]);
     setErrMsg("");
     try {
-      const r = await host.host.fetch(`${API_PREFIX}/api/calc`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
-      const d = await r.json();
+      const r = await host.host.fetch(`${API_PREFIX}/api/calc`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clean) });
+      const d = await parseJsonSafe(r, zh);
       if (!r.ok) throw new Error(d.error || "Invalid input");
       setBundle(d);
     } catch (e) {
       setErrMsg(String(e?.message || e));
     }
-  }, []);
+  }, [zh]);
 
   useEffect(() => { void runCalc(inputs); }, [inputs, runCalc]);
   useEffect(() => {
@@ -92,7 +123,21 @@ function OzonProfitGuardApp() {
     return () => { alive = false; };
   }, []);
 
-  const upd = (k, v) => setInputs((prev) => ({ ...prev, [k]: Number(v) }));
+  const upd = (k, raw) => setInputs((prev) => ({ ...prev, [k]: raw }));
+
+  const dlTemplate = () => {
+    const tpl = [
+      "sku_id,name,purchase_cny,domestic_cny,sale_price_cny,weight_g,length_cm,width_cm,height_cm,commission_pct",
+      'TC-01,"Car Organizer, Small",58,3,100,300,20,20,10,15',
+      'TC-02,"Camping Lantern, Big",65,5,240,2200,45,35,25,14',
+      'TC-03,"Compact Projector, >200EUR",780,10,1800,1800,30,25,15,12',
+    ].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([tpl], { type: "text/csv;charset=utf-8" }));
+    a.download = "ozon-sku-template.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
 
   const onCsvChange = async (e) => {
     const f = e.target.files?.[0];
@@ -101,21 +146,30 @@ function OzonProfitGuardApp() {
     try {
       const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       if (lines.length < 2) throw new Error(zh ? "CSV 至少需要表头和 1 行数据" : "Need header + 1 row");
-      const hdr = lines[0].split(",").map((s) => s.trim().toLowerCase());
+      const hdr = parseCsvLine(lines[0]).map((s) => s.trim().toLowerCase());
       const col = (...n) => hdr.findIndex((x) => n.includes(x));
       const iP = col("purchase_cny", "purchase", "cost"), iS = col("sale_price_cny", "sale_price", "price");
       if (iP < 0 || iS < 0) throw new Error(zh ? "缺少 purchase_cny 或 sale_price_cny 列" : "Missing purchase_cny / sale_price_cny");
-      const skus = lines.slice(1, 501).map((ln, idx) => {
-        const cols = ln.split(",").map((s) => s.trim());
-        const g = (...n) => { const k = col(...n); return k >= 0 && cols[k] !== "" ? Number(cols[k]) : undefined; };
-        return { sku_id: cols[col("sku_id", "sku", "id")] || `SKU-${idx + 1}`, name: cols[col("name", "title")] || `Item ${idx + 1}`, purchase_cny: Number(cols[iP]), sale_price_cny: Number(cols[iS]), domestic_cny: g("domestic_cny", "domestic") ?? 0, weight_g: g("weight_g", "weight") ?? 300, length_cm: g("length_cm", "length") ?? 20, width_cm: g("width_cm", "width") ?? 20, height_cm: g("height_cm", "height") ?? 10, commission_pct: g("commission_pct", "commission") ?? 12 };
-      });
-      const r = await host.host.fetch(`${API_PREFIX}/api/batch`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: inputs.vat_2027_pct }) });
-      const d = await r.json();
+      const skus = [];
+      let skipped = 0;
+      for (let i = 1; i < Math.min(lines.length, 501); i++) {
+        const cols = parseCsvLine(lines[i]);
+        const pVal = Number(cols[iP]), sVal = Number(cols[iS]);
+        if (!Number.isFinite(pVal) || !Number.isFinite(sVal) || pVal < 0 || sVal <= 0) { skipped++; continue; }
+        const g = (...n) => { const k = col(...n); if (k < 0 || cols[k] === undefined || cols[k] === "") return undefined; const nv = Number(cols[k]); return Number.isFinite(nv) ? nv : undefined; };
+        skus.push({ sku_id: cols[col("sku_id", "sku", "id")] || `SKU-${i}`, name: cols[col("name", "title")] || `Item ${i}`, purchase_cny: pVal, sale_price_cny: sVal, domestic_cny: g("domestic_cny", "domestic") ?? 0, weight_g: g("weight_g", "weight") ?? 300, length_cm: g("length_cm", "length") ?? 20, width_cm: g("width_cm", "width") ?? 20, height_cm: g("height_cm", "height") ?? 10, commission_pct: g("commission_pct", "commission") ?? 12 });
+      }
+      if (!skus.length) throw new Error(zh ? `没有有效商品行（跳过 ${skipped} 行异常数据）` : `No valid rows (${skipped} skipped)`);
+      const vatNow = Number.isFinite(Number(inputs.vat_2027_pct)) && inputs.vat_2027_pct !== "" ? Number(inputs.vat_2027_pct) : 22;
+      const r = await host.host.fetch(`${API_PREFIX}/api/batch`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: vatNow }) });
+      const d = await parseJsonSafe(r, zh);
       if (!r.ok) throw new Error(d.error || "Batch failed");
-      setCsvRes(d);
+      const rawMap = Object.fromEntries(skus.map((s) => [s.sku_id, s]));
+      setCsvRes({ ...d, skipped, vatNow, rawMap, sorted: [...(d.items || [])].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny) });
     } catch (err) {
       setCsvErr(String(err?.message || err));
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -126,7 +180,9 @@ function OzonProfitGuardApp() {
   const vat = p?.vat_2027?.vat_cost_at_current_price_cny ?? 0;
   const fees = c ? c.commission + c.acquiring_and_contract + c.extra + c.elec_service_fee : 0;
   const scale = p && c ? Math.max(1, p.sale_price_cny, c.total + vat) : 1;
-  const extraKg = p ? ((p.ogl.vol_g - inputs.weight_g) / 1000).toFixed(1) : "0.0";
+  const hNum = Number(inputs.height_cm) || 0;
+  const wNum = Number(inputs.weight_g) || 0;
+  const extraKg = p ? ((p.ogl.vol_g - wNum) / 1000).toFixed(1) : "0.0";
   const sortedReal = realCase ? [...realCase.items].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny) : [];
 
   const fieldDefs = [
@@ -147,7 +203,7 @@ function OzonProfitGuardApp() {
         h("h1", null, "Ozon Profit Guard"),
         h("span", { className: "opg-pill" }, zh ? "2027 年 22% 税率" : "22% VAT"),
       ),
-      h("span", { style: { fontSize: 12.5, color: "#67625b" } }, zh ? "本地计算 · 博乐叔叔" : "v2.3.4"),
+      h("span", { style: { fontSize: 12.5, color: "#67625b" } }, zh ? "本地计算 · 博乐叔叔" : "v2.3.5"),
     ),
     h("div", { className: "opg-wrap" },
       h("div", { className: "opg-guide" }, zh ? "① 选个商品 → ② 拖动滑块调低箱高 → ③ 看右侧盈亏变化" : "① Pick item → ② Drag slider → ③ Loss flips to profit"),
@@ -160,10 +216,10 @@ function OzonProfitGuardApp() {
         h("div", { className: "opg-card" },
           h("div", { style: { fontSize: 12.5, color: "#67625b", marginBottom: 10 } }, zh ? "外箱高度" : "Box height"),
           h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 } },
-            h("div", null, h("span", { className: "opg-num", style: { fontSize: 44, fontWeight: 700 } }, Number(inputs.height_cm).toFixed(1)), h("span", { style: { marginLeft: 4, color: "#67625b" } }, "cm")),
+            h("div", null, h("span", { className: "opg-num", style: { fontSize: 44, fontWeight: 700 } }, hNum.toFixed(1)), h("span", { style: { marginLeft: 4, color: "#67625b" } }, "cm")),
             p && h("span", { style: { fontSize: 12.5, color: "#67625b" } }, p.ogl.volumetric_triggered ? (zh ? `按体积多算 ${extraKg} kg` : `DIM +${extraKg} kg`) : (zh ? "按实重计费" : "Actual wt")),
           ),
-          h("input", { type: "range", min: 8, max: Math.max(40, Math.ceil(inputs.height_cm + 8)), step: 0.1, value: inputs.height_cm, onChange: (e) => upd("height_cm", e.target.value), style: { width: "100%", accentColor: "#c2412a" } }),
+          h("input", { type: "range", min: 8, max: Math.max(40, Math.ceil(hNum + 8)), step: 0.1, value: hNum, onChange: (e) => upd("height_cm", Number(e.target.value)), style: { width: "100%", accentColor: "#c2412a" } }),
           trim
             ? h("button", { className: "opg-btn", onClick: () => upd("height_cm", trim.target_height_cm) }, zh ? `压到 ${trim.target_height_cm} cm，省 ${fmt(trim.freight_saved_cny)} →` : `Trim to ${trim.target_height_cm} cm →`)
             : h("div", { style: { marginTop: 22, fontSize: 13, fontWeight: 600, color: "#456136" } }, zh ? "● 已按实重计费，没有额外体积费" : "● No extra volumetric fee"),
@@ -204,7 +260,7 @@ function OzonProfitGuardApp() {
           h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 28 } },
             h("table", { className: "opg-table" },
               h("tbody", null,
-                h("tr", null, h("td", null, zh ? "税额口径" : "Tax formula"), h("td", { className: "opg-num", style: { color: "#8a3f3f" } }, fmt((c.purchase + c.domestic) * inputs.vat_2027_pct / 100)), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, fmt(vat))),
+                h("tr", null, h("td", null, zh ? "税额口径" : "Tax formula"), h("td", { className: "opg-num", style: { color: "#8a3f3f" } }, fmt((c.purchase + c.domestic) * (Number(inputs.vat_2027_pct) || 22) / 100)), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, fmt(vat))),
                 h("tr", null, h("td", null, zh ? "体积重运费" : "Volume fee"), h("td", { style: { color: "#8a3f3f" } }, zh ? "经常漏算" : "Missed"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#7a5615" } }, p.ogl.volumetric_triggered ? `+${extraKg} kg` : "OK")),
                 h("tr", null, h("td", null, zh ? "调价方式" : "Hike"), h("td", { style: { color: "#8a3f3f" } }, zh ? "一次涨价易掉权重" : "1-shot"), h("td", { className: "opg-num", style: { textAlign: "right", color: "#456136", fontWeight: 700 } }, zh ? `分 ${hike?.rounds_needed || 0} 轮调` : `${hike?.rounds_needed || 0}r`)),
               ),
@@ -231,22 +287,42 @@ function OzonProfitGuardApp() {
           ),
         ),
         view === "csv" && h("div", { className: "opg-card" },
-          h("div", { style: { display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", marginBottom: 12 } },
+          h("div", { style: { display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 12 } },
             h("input", { type: "file", accept: ".csv,text/csv", onChange: onCsvChange }),
-            h("span", { style: { fontSize: 12.5, color: "#67625b" } }, zh ? "本地计算，不上传数据（最多 500 行）" : "Runs locally · max 500 rows"),
+            h("button", { type: "button", className: "opg-ghost", onClick: dlTemplate }, zh ? "下载 CSV 模板" : "CSV Template"),
+            h("span", { style: { fontSize: 12.5, color: "#67625b" } }, zh ? "本地计算，不上传数据（最多 500 行，支持含逗号的商品名称）" : "Runs locally · max 500 rows · quoted CSV supported"),
           ),
           csvErr && h("div", { className: "opg-err" }, csvErr),
-          csvRes && h("div", { style: { display: "flex", gap: 22, flexWrap: "wrap", fontSize: 14 } },
-            h("span", null, h("strong", { className: "opg-num" }, csvRes.summary.total), " SKU"),
-            h("span", { style: { color: "#8a3f3f" } }, h("strong", { className: "opg-num" }, csvRes.summary.critical), zh ? " 亏损" : " Loss"),
-            h("span", { style: { color: "#7a5615" } }, h("strong", { className: "opg-num" }, csvRes.summary.warning), zh ? " 偏薄" : " Warn"),
-            h("span", { style: { color: "#456136" } }, h("strong", { className: "opg-num" }, csvRes.summary.safe), zh ? " 安全" : " Safe"),
+          csvRes && h("div", null,
+            h("div", { style: { display: "flex", gap: 22, flexWrap: "wrap", fontSize: 14, marginBottom: 12 } },
+              h("span", null, h("strong", { className: "opg-num" }, csvRes.summary.total), " SKU"),
+              h("span", { style: { color: "#8a3f3f" } }, h("strong", { className: "opg-num" }, csvRes.summary.critical), zh ? " 亏损" : " Loss"),
+              h("span", { style: { color: "#7a5615" } }, h("strong", { className: "opg-num" }, csvRes.summary.warning), zh ? " 偏薄" : " Warn"),
+              h("span", { style: { color: "#456136" } }, h("strong", { className: "opg-num" }, csvRes.summary.safe), zh ? " 安全" : " Safe"),
+              csvRes.skipped > 0 && h("span", { style: { fontSize: 12, color: "#67625b" } }, zh ? `已跳过 ${csvRes.skipped} 行无效数据` : `skipped ${csvRes.skipped}`),
+            ),
+            h("div", { style: { maxHeight: 300, overflow: "auto" } },
+              h("table", { className: "opg-table" },
+                h("thead", null, h("tr", null, h("th", null, "SKU"), h("th", null, zh ? "商品" : "Item"), h("th", { style: { textAlign: "right" } }, "2026"), h("th", { style: { textAlign: "right" } }, "2027"), h("th", { style: { textAlign: "right" } }, zh ? "目标价" : "Target"), h("th", null, zh ? "状态" : "Status"))),
+                h("tbody", null, csvRes.sorted.map((it) => h("tr", {
+                  key: it.sku_id, style: { cursor: "pointer" },
+                  onClick: () => { const src = csvRes.rawMap[it.sku_id]; if (src) setInputs({ ...src, sku: src.sku_id, vat_2027_pct: csvRes.vatNow }); },
+                },
+                  h("td", null, it.sku_id),
+                  h("td", null, it.name),
+                  h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(it.profit_2026_cny)),
+                  h("td", { className: "opg-num", style: { textAlign: "right", fontWeight: 700, color: it.profit_2027_no_hike_cny < 0 ? "#8a3f3f" : "#456136" } }, fmt(it.profit_2027_no_hike_cny)),
+                  h("td", { className: "opg-num", style: { textAlign: "right" } }, fmt(it.suggest_price_2027_cny)),
+                  h("td", null, h("span", { className: "opg-tag", style: it.risk_level === "CRITICAL" ? { background: "#f5e1df", color: "#8a3f3f" } : it.risk_level === "WARNING" ? { background: "#f5ead3", color: "#7a5615" } : { background: "#e2ecdc", color: "#456136" } }, it.risk_level === "CRITICAL" ? (zh ? "亏损" : "LOSS") : it.risk_level === "WARNING" ? (zh ? "偏薄" : "WARN") : (zh ? "安全" : "SAFE"))),
+                ))),
+              ),
+            ),
           ),
         ),
       ),
       h("footer", { className: "opg-foot" },
         h("span", null, zh ? "* 纸箱起订量报价为演示数据，仅作对比参考，不产生真实下单。25 款商品为自有店铺脱敏数据（国内贴标按 ¥0 计，不含广告费）。" : "* Demo carton rates (not real orders) · 25 de-identified store SKUs"),
-        h("span", null, "v2.3.4"),
+        h("span", null, "v2.3.5"),
       ),
     ),
   );

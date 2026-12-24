@@ -1,4 +1,4 @@
-# OZON 22% 增值税核价与压箱工具（Ozon Profit Guard v2.3.4）
+# OZON 22% 增值税核价与压箱工具（Ozon Profit Guard v2.3.5）
 
 [![CI](https://github.com/jlcglobal/qwenpaw-ozon-profit-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/jlcglobal/qwenpaw-ozon-profit-guard/actions/workflows/ci.yml)
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""QwenPaw SDK plugin + PawApp entry for Ozon Profit Guard v2.2 (7 local tools + interactive dashboard, zero network)."""
+"""QwenPaw SDK plugin + PawApp entry for Ozon Profit Guard v2.3.5 (7 local tools + interactive dashboard, zero network)."""
 from __future__ import annotations
 
 import importlib.util
@@ -166,7 +166,7 @@ def create_app(tools: Any) -> PawApp:
 
     @app.route("/health")
     async def health(_context, _request: HttpRequest):
-        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.3.4", "network": False})
+        return HttpResponse({"ok": True, "plugin_id": _APP_ID, "version": "2.3.5", "network": False})
 
     @app.route("/")
     @app.route("/index.html")

@@ -400,9 +400,10 @@
     </div>
 
     <div id="view-csv" class="sub-card" hidden>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <input id="csv-input" type="file" accept=".csv,text/csv">
-        <span style="font-size:12px;color:var(--ink-3);" data-zh="本地计算，不上传数据（最多 500 行）" data-en="Runs locally · max 500 rows">本地计算，不上传数据（最多 500 行）</span>
+        <button type="button" class="lang-btn" id="btn-csv-tpl" data-zh="下载 CSV 模板" data-en="CSV Template">下载 CSV 模板</button>
+        <span style="font-size:12px;color:var(--ink-3);" data-zh="本地计算，不上传数据（最多 500 行，支持含逗号的商品名称）" data-en="Runs locally · max 500 rows · quoted CSV supported">本地计算，不上传数据（最多 500 行，支持含逗号的商品名称）</span>
       </div>
       <div id="csv-out"></div>
     </div>
@@ -410,7 +411,7 @@
 
   <footer>
     <span data-zh="* 纸箱起订量报价为演示数据，仅作对比参考，不产生真实下单。25 款商品为自有店铺脱敏数据（国内贴标按 ¥0 计，不含广告费）。" data-en="* Demo carton rates (not real orders) · 25 de-identified store SKUs">* 纸箱起订量报价为演示数据，仅作对比参考，不产生真实下单。25 款商品为自有店铺脱敏数据（国内贴标按 ¥0 计，不含广告费）。</span>
-    <span class="mono">v2.3.4</span>
+    <span class="mono">v2.3.5</span>
   </footer>
 </main>
 
@@ -430,18 +431,56 @@
   const basePath = location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
   const api = (p) => `${basePath}${p}`;
 
+  function readNum(id) {
+    const raw = $(id).value.trim();
+    if (raw === "") return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
   function payload() {
-    return {
-      purchase_cny: Number($("in-purchase").value),
-      domestic_cny: Number($("in-domestic").value),
-      sale_price_cny: Number($("in-sale").value),
-      commission_pct: Number($("in-comm").value),
-      weight_g: Number($("in-weight").value),
-      vat_2027_pct: Number($("in-vat").value),
-      length_cm: Number($("in-len").value),
-      width_cm: Number($("in-wid").value),
-      height_cm: Number($("in-height").value),
+    const keys = {
+      purchase_cny: "in-purchase",
+      domestic_cny: "in-domestic",
+      sale_price_cny: "in-sale",
+      commission_pct: "in-comm",
+      weight_g: "in-weight",
+      vat_2027_pct: "in-vat",
+      length_cm: "in-len",
+      width_cm: "in-wid",
+      height_cm: "in-height",
     };
+    const out = {};
+    for (const [k, id] of Object.entries(keys)) {
+      const v = readNum(id);
+      if (v === null) return null;
+      out[k] = v;
+    }
+    return out;
+  }
+
+  async function parseJsonSafe(r) {
+    const txt = await r.text();
+    try { return JSON.parse(txt); }
+    catch { throw new Error(`HTTP ${r.status}: ${lang === "zh" ? "服务未返回有效 JSON" : "Non-JSON response from server"}`); }
+  }
+
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = "", inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        out.push(cur.trim()); cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
   }
 
   function loadPreset(p, triggerAnim = false) {
@@ -470,12 +509,13 @@
 
   async function recalc() {
     const p = payload();
+    if (!p) return; // Wait cleanly while user clears a field to retype
     $("lbl-height").textContent = Number(p.height_cm).toFixed(1);
     $("err-box").style.display = "none";
     $("vat-pill").classList.add("is-busy");
     try {
       const r = await fetch(api("/api/calc"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) });
-      const d = await r.json();
+      const d = await parseJsonSafe(r);
       if (!r.ok) throw new Error(d.error || "Invalid input");
       render(d, p);
     } catch (e) {
@@ -591,28 +631,80 @@
     });
   }
 
+  $("btn-csv-tpl").onclick = () => {
+    const tpl = [
+      "sku_id,name,purchase_cny,domestic_cny,sale_price_cny,weight_g,length_cm,width_cm,height_cm,commission_pct",
+      'TC-01,"Car Organizer, Small",58,3,100,300,20,20,10,15',
+      'TC-02,"Camping Lantern, Big",65,5,240,2200,45,35,25,14',
+      'TC-03,"Compact Projector, >200EUR",780,10,1800,1800,30,25,15,12',
+    ].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([tpl], { type: "text/csv;charset=utf-8" }));
+    a.download = "ozon-sku-template.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   $("csv-input").addEventListener("change", async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
     $("csv-out").innerHTML = "";
     try {
       const lines = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (lines.length < 2) throw new Error("需要表头加至少 1 行商品");
-      const h = lines[0].split(",").map(s => s.trim().toLowerCase());
+      if (lines.length < 2) throw new Error(lang === "zh" ? "需要表头加至少 1 行商品" : "Need header + 1 data row");
+      const h = parseCsvLine(lines[0]).map(s => s.trim().toLowerCase());
       const col = (...n) => h.findIndex(x => n.includes(x));
       const iP = col("purchase_cny", "purchase", "cost"), iS = col("sale_price_cny", "sale_price", "price");
-      if (iP < 0 || iS < 0) throw new Error("缺少 purchase_cny / sale_price_cny 列");
-      const skus = lines.slice(1).map((ln, idx) => {
-        const c = ln.split(",").map(s => s.trim());
-        const g = (...n) => { const k = col(...n); return k >= 0 && c[k] !== "" ? Number(c[k]) : undefined; };
-        return { sku_id: c[col("sku_id", "sku", "id")] || `SKU-${idx + 1}`, name: c[col("name", "title")] || `Item ${idx + 1}`, purchase_cny: Number(c[iP]), sale_price_cny: Number(c[iS]), domestic_cny: g("domestic_cny", "domestic") ?? 0, weight_g: g("weight_g", "weight") ?? 300, length_cm: g("length_cm", "length") ?? 20, width_cm: g("width_cm", "width") ?? 20, height_cm: g("height_cm", "height") ?? 10, commission_pct: g("commission_pct", "commission") ?? 12 };
-      });
-      const r = await fetch(api("/api/batch"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: payload().vat_2027_pct }) });
-      const d = await r.json();
+      if (iP < 0 || iS < 0) throw new Error(lang === "zh" ? "缺少 purchase_cny / sale_price_cny 列" : "Missing purchase_cny / sale_price_cny column");
+      const skus = [];
+      let skipped = 0;
+      for (let i = 1; i < Math.min(lines.length, 501); i++) {
+        const c = parseCsvLine(lines[i]);
+        const pVal = Number(c[iP]), sVal = Number(c[iS]);
+        if (!Number.isFinite(pVal) || !Number.isFinite(sVal) || pVal < 0 || sVal <= 0) { skipped++; continue; }
+        const g = (...n) => { const k = col(...n); if (k < 0 || c[k] === undefined || c[k] === "") return undefined; const nv = Number(c[k]); return Number.isFinite(nv) ? nv : undefined; };
+        skus.push({
+          sku_id: c[col("sku_id", "sku", "id")] || `SKU-${i}`,
+          name: c[col("name", "title")] || `Item ${i}`,
+          purchase_cny: pVal,
+          sale_price_cny: sVal,
+          domestic_cny: g("domestic_cny", "domestic") ?? 0,
+          weight_g: g("weight_g", "weight") ?? 300,
+          length_cm: g("length_cm", "length") ?? 20,
+          width_cm: g("width_cm", "width") ?? 20,
+          height_cm: g("height_cm", "height") ?? 10,
+          commission_pct: g("commission_pct", "commission") ?? 12,
+        });
+      }
+      if (!skus.length) throw new Error(lang === "zh" ? `没有有效商品行（跳过 ${skipped} 行异常数据）` : `No valid rows (${skipped} skipped)`);
+      const vatNow = readNum("in-vat") ?? 22;
+      const r = await fetch(api("/api/batch"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ skus, vat_2027_pct: vatNow }) });
+      const d = await parseJsonSafe(r);
       if (!r.ok) throw new Error(d.error || "Batch failed");
-      $("csv-out").innerHTML = `<div class="case-strip"><span><strong class="num">${d.summary.total}</strong>SKU</span><span><strong class="num" style="color:var(--err)">${d.summary.critical}</strong>${lang === "zh" ? "亏" : "Loss"}</span><span><strong class="num">${d.summary.warning}</strong>${lang === "zh" ? "偏薄" : "Warn"}</span><span><strong class="num" style="color:var(--ok)">${d.summary.safe}</strong>${lang === "zh" ? "稳" : "Safe"}</span></div>`;
+      const sorted = [...(d.items || [])].sort((a, b) => a.profit_2027_no_hike_cny - b.profit_2027_no_hike_cny);
+      const rawMap = new Map(skus.map(s => [s.sku_id, s]));
+      const skipNote = skipped ? `<span style="font-size:12px;color:var(--ink-3);">${lang === "zh" ? `已跳过 ${skipped} 行无效数据` : `skipped ${skipped} invalid row(s)`}</span>` : "";
+      $("csv-out").innerHTML = `<div class="case-strip"><span><strong class="num">${d.summary.total}</strong>SKU</span><span><strong class="num" style="color:var(--err)">${d.summary.critical}</strong>${lang === "zh" ? "亏" : "Loss"}</span><span><strong class="num" style="color:var(--warn)">${d.summary.warning}</strong>${lang === "zh" ? "偏薄" : "Warn"}</span><span><strong class="num" style="color:var(--ok)">${d.summary.safe}</strong>${lang === "zh" ? "稳" : "Safe"}</span>${skipNote}</div>`
+        + `<div class="scroll-tbl"><table><thead><tr><th>SKU</th><th>${lang === "zh" ? "商品" : "Item"}</th><th class="r">2026</th><th class="r">2027</th><th class="r">${lang === "zh" ? "目标价" : "Target"}</th><th>${lang === "zh" ? "状态" : "Status"}</th></tr></thead><tbody>`
+        + sorted.map((it, i) => {
+          const loss = it.profit_2027_no_hike_cny < 0;
+          const badge = it.risk_level === "CRITICAL" ? `<span class="tag tag-loss">${lang === "zh" ? "亏损" : "LOSS"}</span>` : it.risk_level === "WARNING" ? `<span class="tag tag-warn">${lang === "zh" ? "偏薄" : "WARN"}</span>` : `<span class="tag tag-safe">${lang === "zh" ? "安全" : "SAFE"}</span>`;
+          return `<tr class="row-click" data-ci="${i}"><td class="mono">${esc(it.sku_id)}</td><td>${esc(it.name)}</td><td class="r num">${money(it.profit_2026_cny)}</td><td class="r num" style="color:${loss ? "var(--err)" : "var(--ok)"};font-weight:700;">${money(it.profit_2027_no_hike_cny)}</td><td class="r num">${money(it.suggest_price_2027_cny)}</td><td>${badge}</td></tr>`;
+        }).join("") + `</tbody></table></div>`;
+      $("csv-out").querySelectorAll("tr.row-click").forEach(tr => {
+        tr.onclick = () => {
+          const it = sorted[Number(tr.dataset.ci)];
+          const src = rawMap.get(it.sku_id);
+          if (src) {
+            loadPreset({ ...src, sku: src.sku_id, vat_2027_pct: vatNow }, true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        };
+      });
     } catch (err) {
       $("csv-out").innerHTML = `<div class="err" style="display:block;">${esc(err.message)}</div>`;
+    } finally {
+      e.target.value = "";
     }
   });
 
